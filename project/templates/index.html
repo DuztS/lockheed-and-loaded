@@ -1,1 +1,107 @@
-<!-- TODO (Aryan): Add the start, scenario, choice and feedback views. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CoreSense is a cybersecurity onboarding game for graduates starting their first job.">
+    <title>CoreSense | Graduate onboarding game</title>
+    <!-- Relative paths allow this HTML-only version to be opened directly in a browser. -->
+    <link rel="stylesheet" href="../static/css/style.css">
+    <script src="../static/js/game.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <h1 id="game-title" class="site-header__title">CoreSense</h1>
+        <p class="site-header__tagline">Graduate onboarding game</p>
+        <nav class="site-header__nav" aria-label="Game information">
+            <button id="about-game-button" class="nav-button" type="button" aria-haspopup="dialog" aria-controls="information-dialog">About the game</button>
+            <button id="help-button" class="nav-button" type="button" aria-haspopup="dialog" aria-controls="information-dialog">Help</button>
+            <button id="header-leave-button" class="button button--secondary" type="button">Leave</button>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <section id="start-screen" class="screen start-screen" aria-labelledby="start-title">
+            <div id="introduction" class="start-screen__introduction">
+                <h2 id="start-title" tabindex="-1">Your first week starts here</h2>
+                <p>
+                    You are joining a company as a new graduate. Practise recognising
+                    scams and making safer decisions in situations you could face
+                    in your first job. How would you respond?
+                </p>
+                <!-- Original team logo; decorative here because the game name is already in the header. -->
+                <img class="start-screen__logo" src="../static/images/logo-circle-line.png" alt="" width="2048" height="2048">
+            </div>
+
+            <div class="start-screen__content">
+                <section id="how-it-works" class="instructions" aria-labelledby="how-it-works-title">
+                    <h3 id="how-it-works-title">How it works</h3>
+                    <ol class="instructions__steps">
+                        <li>Read a workplace situation.</li>
+                        <li>Choose the action you would take.</li>
+                        <li>See what happens and learn the warning signs and a safer next step.</li>
+                    </ol>
+                    <p>Take your time. The game is untimed and you do not need technical knowledge to play.</p>
+                </section>
+
+                <aside id="before-you-play" class="simulation-notice" aria-labelledby="before-you-play-title">
+                    <h3 id="before-you-play-title">Before you play</h3>
+                    <p id="simulation-disclaimer">
+                        This is a simulated training game.
+                        <strong>Never enter real passwords or personal information.</strong>
+                    </p>
+                    <p>
+                        During a game, your answers are used to provide feedback and
+                        calculate a score. You can leave at any time.
+                    </p>
+                </aside>
+            </div>
+
+            <div class="start-screen__acknowledgement">
+                <input
+                    id="simulation-acknowledgement"
+                    name="simulation-acknowledgement"
+                    type="checkbox"
+                    value="acknowledged"
+                    aria-describedby="simulation-disclaimer"
+                >
+                <label for="simulation-acknowledgement">
+                    I understand that the game is a simulation and agree to take part.
+                </label>
+            </div>
+
+            <div class="start-screen__actions">
+                <button id="start-game-button" class="button button--primary" type="button" aria-describedby="start-button-hint" disabled>Start the game</button>
+                <button id="leave-game-button" class="button button--secondary" type="button">Leave</button>
+            </div>
+            <p id="start-button-hint" class="start-screen__reassurance">Check the acknowledgement box to enable Start the game.</p>
+
+            <!-- This message is the limit of the current prototype, not a scenario screen. -->
+            <section id="next-step-message" class="session-message" aria-labelledby="next-step-title" hidden>
+                <h3 id="next-step-title" tabindex="-1">Temporary development message</h3>
+                <p>The scenario screen is the next development step. It has not been built yet.</p>
+            </section>
+
+            <p class="start-screen__reassurance">No account needed. No real messages are sent.</p>
+        </section>
+
+        <section id="left-session-screen" class="start-screen" aria-labelledby="left-session-title" hidden>
+            <h2 id="left-session-title" tabindex="-1">You have left the session</h2>
+            <p class="start-screen__reassurance">You can return to the start screen whenever you are ready.</p>
+            <div class="start-screen__actions">
+                <button id="return-to-start-button" class="button button--primary" type="button">Return to start</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Native modal dialog supplies keyboard focus containment and Escape-to-cancel. -->
+    <dialog id="information-dialog" class="information-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-description"></p>
+        <form method="dialog" class="start-screen__actions">
+            <button id="dialog-close-button" class="button button--secondary" type="submit" value="cancel" autofocus>Close</button>
+            <button id="dialog-leave-button" class="button button--primary" type="submit" value="leave" hidden>Leave session</button>
+        </form>
+    </dialog>
+</body>
+</html>
