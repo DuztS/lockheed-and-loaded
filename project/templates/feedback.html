@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Feedback | CoreSense{% endblock %}
+{% block page %}feedback{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/feedback.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<section id="feedback-screen" class="screen start-screen" aria-labelledby="feedback-title" hidden>
+    <p class="scenario-progress">Scenario 1 of 1 — Feedback</p>
+    <h2 id="feedback-title" class="scenario-screen__title" tabindex="-1">Learn from your choice</h2>
+    <div id="outcome-banner" class="outcome-banner">
+        <span id="outcome-icon" class="outcome-icon" aria-hidden="true"></span>
+        <strong id="outcome-label"></strong>
+    </div>
+    <div class="feedback-grid">
+        <section class="learning-card" aria-labelledby="consequence-title">
+            <h3 id="consequence-title">What happened next</h3>
+            <p id="feedback-consequence"></p>
+        </section>
+        <section class="learning-card" aria-labelledby="warning-signs-title">
+            <h3 id="warning-signs-title">Warning signs to remember</h3>
+            <ul id="feedback-warning-signs" class="warning-signs"></ul>
+        </section>
+    </div>
+    <section class="session-message" aria-labelledby="next-time-title">
+        <h3 id="next-time-title">Next time</h3>
+        <p id="feedback-next-time"></p>
+    </section>
+    <p class="result-score">Points for this scenario: <strong id="feedback-score"></strong> / 10</p>
+    <div class="start-screen__actions">
+        <a class="button button--primary" href="{{ page_url('completion') }}">Finish session</a>
+    </div>
+</section>
+{% include "_missing_result.html" %}
+{% endblock %}
