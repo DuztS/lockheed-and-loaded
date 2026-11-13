@@ -1,1 +1,393 @@
-/* TODO (Ahssan): Style the scenario, choices and feedback states. */
+/* Start screen only. Colours follow the team's original graduation-path logo. */
+:root {
+    color-scheme: light;
+    --navy: #0c394f;
+    --teal: #087b80;
+    --turquoise: #29c9b6;
+    --orange: #fb8733;
+    --page: #f3f6f5;
+    --surface: #ffffff;
+    --soft-teal: #edf6f4;
+    --text: #243b46;
+    --muted: #536772;
+    --border: #d3dfdf;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--page);
+}
+
+body {
+    margin: 0;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button,
+a,
+input {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* A visible outline makes links, buttons and the checkbox easy to use by keyboard. */
+:focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 4px;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+
+h1,
+h2,
+h3 {
+    color: var(--navy);
+    line-height: 1.2;
+}
+
+/* Header and navigation. */
+.site-header {
+    width: min(1120px, calc(100% - 48px));
+    min-height: 96px;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding-block: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.site-header__title {
+    font-size: 1.6rem;
+    letter-spacing: -0.05em;
+}
+
+.site-header__tagline {
+    padding-left: 24px;
+    border-left: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.site-header__nav {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+
+.site-header__nav .nav-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.875rem;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+    cursor: pointer;
+}
+
+.site-header__nav .nav-button:hover {
+    color: var(--teal);
+}
+
+/* Main panel: the logo sits beside the introduction on wide screens. */
+main {
+    width: min(1120px, calc(100% - 48px));
+    margin: 32px auto 48px;
+}
+
+.start-screen {
+    padding: clamp(24px, 4vw, 52px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: 0 12px 40px rgb(12 57 79 / 4%);
+}
+
+.start-screen__introduction {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 190px;
+    grid-template-areas: "title logo" "text logo";
+    column-gap: 56px;
+    row-gap: 20px;
+    align-items: center;
+    margin-bottom: 36px;
+}
+
+#start-title {
+    grid-area: title;
+    max-width: 16ch;
+    align-self: end;
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    font-weight: 750;
+    letter-spacing: -0.045em;
+}
+
+.start-screen__introduction > p {
+    grid-area: text;
+    align-self: start;
+    max-width: 60ch;
+    color: var(--muted);
+    font-size: 1.0625rem;
+}
+
+.start-screen__logo {
+    grid-area: logo;
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Instructions and the simulation notice follow the wireframe's two columns. */
+.start-screen__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 24px;
+}
+
+.instructions,
+.simulation-notice {
+    padding: 28px;
+    border-radius: 12px;
+}
+
+.instructions {
+    border: 1px solid var(--border);
+}
+
+.simulation-notice {
+    border-left: 4px solid var(--orange);
+    background: var(--soft-teal);
+}
+
+.start-screen h3 {
+    margin-bottom: 18px;
+    font-size: 1.125rem;
+}
+
+.instructions__steps {
+    margin: 0;
+    padding-left: 24px;
+}
+
+.instructions__steps li {
+    padding-left: 8px;
+    margin-bottom: 10px;
+}
+
+.instructions__steps li::marker {
+    color: var(--teal);
+    font-weight: 750;
+}
+
+.instructions > p,
+.simulation-notice > p + p {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.simulation-notice strong {
+    display: block;
+    margin-top: 8px;
+    color: var(--navy);
+}
+
+/* Keep the native checkbox and its clickable label. */
+.start-screen__acknowledgement {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+}
+
+#simulation-acknowledgement {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    margin: 11px 0;
+    accent-color: var(--teal);
+    cursor: pointer;
+}
+
+.start-screen__acknowledgement label {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+/* Shared buttons; game.js supplies the start-screen actions. */
+.start-screen__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 48px;
+    padding: 12px 24px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-weight: 650;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.button--primary {
+    color: var(--navy);
+    background: var(--turquoise);
+}
+
+.button--primary:hover {
+    background: #40d8c6;
+    border-color: var(--teal);
+}
+
+.button--secondary {
+    border-color: var(--border);
+    color: var(--navy);
+    background: var(--surface);
+}
+
+.button--secondary:hover {
+    border-color: var(--teal);
+    background: var(--soft-teal);
+}
+
+.button:disabled {
+    border-color: var(--border);
+    color: var(--muted);
+    background: #e4eaea;
+    cursor: not-allowed;
+}
+
+.site-header .button {
+    min-height: 44px;
+    padding: 9px 18px;
+    font-size: 0.875rem;
+}
+
+.start-screen__reassurance {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+/* Temporary start message and the shared About, Help and Leave dialog. */
+.session-message {
+    margin-top: 24px;
+    padding: 24px;
+    border-left: 4px solid var(--teal);
+    border-radius: 8px;
+    background: var(--soft-teal);
+}
+
+.information-dialog {
+    width: min(520px, calc(100% - 32px));
+    max-height: calc(100% - 48px);
+    overflow-y: auto;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    background: var(--surface);
+}
+
+.information-dialog::backdrop {
+    background: rgb(12 57 79 / 55%);
+}
+
+.information-dialog h2 {
+    margin-bottom: 16px;
+    font-size: 1.5rem;
+}
+
+/* Hidden states must also hide controls that normally use display: flex. */
+[hidden] {
+    display: none !important;
+}
+
+/* Smaller windows and phones: stack the sections and keep controls comfortable. */
+@media (max-width: 760px) {
+    .site-header__tagline {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .site-header__nav {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .start-screen__introduction {
+        grid-template-columns: minmax(0, 1fr) 104px;
+        column-gap: 20px;
+        grid-template-areas: "title logo" "text text";
+    }
+
+    .start-screen__content {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+}
+
+@media (max-width: 420px) {
+    .site-header,
+    main {
+        width: calc(100% - 32px);
+    }
+
+    main {
+        margin-top: 20px;
+    }
+
+    .start-screen {
+        padding: 24px 20px;
+        border-radius: 14px;
+    }
+
+    .start-screen__introduction {
+        grid-template-columns: minmax(0, 1fr) 68px;
+        column-gap: 12px;
+    }
+
+    .instructions,
+    .simulation-notice {
+        padding: 20px;
+    }
+
+    .start-screen__actions {
+        flex-direction: column;
+    }
+}
+
+/* TODO (Ahssan): Style the scenario, choices and feedback states in a later step. */
