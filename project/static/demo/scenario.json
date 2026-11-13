@@ -1,0 +1,14 @@
+{
+  "id": "it-reset-01",
+  "title": "Urgent account verification",
+  "introduction": "It is your first week at work. You receive this email from someone displaying the name IT Support.",
+  "sender_name": "IT Support",
+  "sender_email": "helpdesk@workplace-alert.example",
+  "verification_link": "https://verify.workplace-alert.example/account",
+  "message": "Your account will be disabled in 30 minutes unless you sign in using the supplied link. Please confirm your username and password to keep your account active.",
+  "choices": [
+    {"id": "A", "text": "Contact IT using the official company directory and report the message."},
+    {"id": "B", "text": "Reply to the sender and ask whether the message is genuine."},
+    {"id": "C", "text": "Open the link and enter the requested login details."}
+  ]
+}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Scenario | CoreSense{% endblock %}
+{% block page %}scenario{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/game.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<section id="scenario-screen" class="screen start-screen scenario-screen" aria-labelledby="scenario-title" hidden>
+    <p class="scenario-progress">Scenario 1 of 1</p>
+    <h2 id="scenario-title" class="scenario-screen__title" tabindex="-1"></h2>
+    <p id="scenario-introduction" class="scenario-screen__introduction"></p>
+    <article class="email-card" aria-labelledby="email-card-title" aria-describedby="email-training-notice">
+        <header class="email-card__header">
+            <h3 id="email-card-title">Simulated email</h3>
+            <p id="email-training-notice">Fictional training example. Never enter actual credentials.</p>
+        </header>
+        <dl class="email-card__details">
+            <div><dt>From</dt><dd><span id="email-sender"></span> <span id="email-address" class="email-card__address"></span></dd></div>
+            <div><dt>Subject</dt><dd id="email-subject"></dd></div>
+        </dl>
+        <div class="email-card__body">
+            <p id="email-message"></p>
+            <p class="email-card__link-label">Verification link (non-clickable training text):</p>
+            <p id="email-verification-link" class="email-card__fictional-link"></p>
+        </div>
+    </article>
+    <form id="scenario-choice-form" aria-label="Scenario response">
+        <fieldset id="scenario-choices" class="scenario-choices" aria-describedby="choice-hint">
+            <legend>What would you do?</legend>
+            <div id="choice-options"></div>
+        </fieldset>
+        <p id="choice-hint" class="start-screen__reassurance">Select one option to enable Confirm choice. You can confirm only once.</p>
+        <div class="start-screen__actions">
+            <button id="confirm-choice-button" class="button button--primary" type="submit" aria-describedby="choice-hint" disabled>Confirm choice</button>
+            <button id="scenario-leave-button" class="button button--secondary" type="button" data-leave>Leave</button>
+        </div>
+        <p id="choice-status" class="form-status" role="status" aria-live="polite" tabindex="-1"></p>
+    </form>
+</section>
+<section id="already-answered" class="start-screen" aria-labelledby="already-answered-title" hidden>
+    <h2 id="already-answered-title" tabindex="-1">Your choice is already recorded</h2>
+    <p class="start-screen__reassurance">This run cannot be submitted again. You can view its feedback.</p>
+    <div class="start-screen__actions"><a class="button button--primary" href="{{ page_url('feedback') }}">View feedback</a></div>
+</section>
+{% include "_missing_result.html" %}
+{% endblock %}
