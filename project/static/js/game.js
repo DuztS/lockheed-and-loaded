@@ -1,4 +1,5 @@
-// Start-screen interactions only. No scenarios, API requests or scoring yet.
+// Frontend prototype: start screen and one temporary local scenario.
+// No API requests, outcome rules or scoring. The temporary content is in index.html.
 "use strict";
 
 (() => {
@@ -7,8 +8,14 @@
     const acknowledgement = document.getElementById("simulation-acknowledgement");
     const startButton = document.getElementById("start-game-button");
     const startHint = document.getElementById("start-button-hint");
-    const nextStepMessage = document.getElementById("next-step-message");
-    const nextStepTitle = document.getElementById("next-step-title");
+    const scenarioScreen = document.getElementById("scenario-screen");
+    const scenarioTitle = document.getElementById("scenario-title");
+    const choiceForm = document.getElementById("scenario-choice-form");
+    const choiceFieldset = document.getElementById("scenario-choices");
+    const confirmChoiceButton = document.getElementById("confirm-choice-button");
+    const choiceHint = document.getElementById("choice-hint");
+    const choiceStatus = document.getElementById("choice-status");
+    const scenarioLeaveButton = document.getElementById("scenario-leave-button");
     const headerLeaveButton = document.getElementById("header-leave-button");
     const leaveButton = document.getElementById("leave-game-button");
     const leftScreen = document.getElementById("left-session-screen");
@@ -20,21 +27,30 @@
     const dialogCloseButton = document.getElementById("dialog-close-button");
     const dialogLeaveButton = document.getElementById("dialog-leave-button");
     let dialogOpener = null;
+    // Kept only in memory for this attempt; never stored or sent anywhere yet.
+    let recordedOptionId = null;
 
     function updateStartButton() {
         startButton.disabled = !acknowledgement.checked;
         startHint.textContent = acknowledgement.checked
             ? "You can now select Start the game."
             : "Check the acknowledgement box to enable Start the game.";
+    }
 
-        if (!acknowledgement.checked) {
-            nextStepMessage.hidden = true;
-        }
+    function resetScenario() {
+        choiceForm.reset();
+        choiceFieldset.disabled = false;
+        recordedOptionId = null;
+        confirmChoiceButton.disabled = true;
+        choiceHint.textContent = "Select one option to enable Confirm choice. You can confirm only once.";
+        choiceStatus.textContent = "";
+        choiceStatus.classList.remove("session-message");
     }
 
     function resetStartScreen() {
         acknowledgement.checked = false;
-        nextStepMessage.hidden = true;
+        resetScenario();
+        scenarioScreen.hidden = true;
         startScreen.hidden = false;
         leftScreen.hidden = true;
         headerLeaveButton.disabled = false;
@@ -57,38 +73,62 @@
     acknowledgement.addEventListener("change", updateStartButton);
 
     startButton.addEventListener("click", () => {
-        if (startButton.disabled || !acknowledgement.checked) {
+        if (startScreen.hidden || startButton.disabled || !acknowledgement.checked) {
             return;
         }
 
-        nextStepMessage.hidden = false;
-        nextStepTitle.focus();
+        resetScenario();
+        startScreen.hidden = true;
+        scenarioScreen.hidden = false;
+        scenarioTitle.focus();
+    });
+
+    choiceFieldset.addEventListener("change", () => {
+        const selectedOption = choiceForm.querySelector('input[name="option_id"]:checked');
+        confirmChoiceButton.disabled = recordedOptionId !== null || !selectedOption;
+    });
+
+    choiceForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const selectedOption = choiceForm.querySelector('input[name="option_id"]:checked');
+
+        if (scenarioScreen.hidden || recordedOptionId !== null || !selectedOption) {
+            return;
+        }
+
+        recordedOptionId = selectedOption.value;
+        choiceFieldset.disabled = true;
+        confirmChoiceButton.disabled = true;
+        choiceHint.textContent = "Your choice is locked for this attempt.";
+        choiceStatus.classList.add("session-message");
+        choiceStatus.textContent = "Choice recorded. Feedback will be added in the next development step.";
+        choiceStatus.focus();
     });
 
     document.getElementById("about-game-button").addEventListener("click", (event) => {
         openDialog(
             event.currentTarget,
             "About CoreSense",
-            "CoreSense helps graduates practise recognising cybersecurity risks in their first job. This prototype currently includes the start screen only. No real messages are sent, and no answers or scores are recorded."
+            "CoreSense helps graduates practise recognising cybersecurity risks in their first job. This prototype includes one fictional email scenario. Your confirmed choice is kept only in memory until you leave or reload. No real messages are sent, and there is no scoring or backend connection yet."
         );
     });
 
     document.getElementById("help-button").addEventListener("click", (event) => {
         openDialog(
             event.currentTarget,
-            "Help with the start screen",
-            "Read the instructions and simulation notice, then check the acknowledgement box to enable Start the game. Start currently shows a temporary development message. Use Tab to move between controls, Space to toggle the checkbox, and Enter or Space to press buttons. Press Escape to close this dialog. Never enter real passwords or personal information."
+            "Help with CoreSense",
+            "Acknowledge the simulation to start. Read the fictional email, select one response, then confirm it once. Use Tab to move between controls, Space to check a box or radio button, and arrow keys to change radio choices. Press Escape to close this dialog. Never enter real passwords or personal information."
         );
     });
 
-    [headerLeaveButton, leaveButton].forEach((button) => {
+    [headerLeaveButton, leaveButton, scenarioLeaveButton].forEach((button) => {
         button.setAttribute("aria-haspopup", "dialog");
         button.setAttribute("aria-controls", "information-dialog");
         button.addEventListener("click", () => {
             openDialog(
                 button,
                 "Leave this session?",
-                "You can return to the start screen afterwards. Returning will clear your acknowledgement, so you will need to check it again before starting.",
+                "Leaving will clear your acknowledgement and any choice from this attempt. You can return to the start screen afterwards and start again.",
                 true
             );
         });
@@ -114,7 +154,9 @@
         if (dialog.returnValue === "leave") {
             acknowledgement.checked = false;
             updateStartButton();
+            resetScenario();
             startScreen.hidden = true;
+            scenarioScreen.hidden = true;
             leftScreen.hidden = false;
             headerLeaveButton.disabled = true;
             leftTitle.focus();
