@@ -76,13 +76,61 @@
             </div>
             <p id="start-button-hint" class="start-screen__reassurance">Check the acknowledgement box to enable Start the game.</p>
 
-            <!-- This message is the limit of the current prototype, not a scenario screen. -->
-            <section id="next-step-message" class="session-message" aria-labelledby="next-step-title" hidden>
-                <h3 id="next-step-title" tabindex="-1">Temporary development message</h3>
-                <p>The scenario screen is the next development step. It has not been built yet.</p>
-            </section>
-
             <p class="start-screen__reassurance">No account needed. No real messages are sent.</p>
+        </section>
+
+        <!-- Temporary local scenario data for the frontend prototype. Replace with API data when integrated. -->
+        <section id="scenario-screen" class="screen start-screen scenario-screen" data-scenario-id="it-reset-01" aria-labelledby="scenario-title" hidden>
+            <p class="scenario-progress">Scenario 1 of 1</p>
+            <h2 id="scenario-title" class="scenario-screen__title" tabindex="-1">Urgent account verification</h2>
+            <p class="scenario-screen__introduction">It is your first week at work. You receive this email from someone displaying the name IT Support.</p>
+            <p class="start-screen__reassurance">Prototype: temporary scenario data. No backend is connected.</p>
+
+            <article class="email-card" aria-labelledby="email-card-title" aria-describedby="email-training-notice">
+                <header class="email-card__header">
+                    <h3 id="email-card-title">Simulated email</h3>
+                    <p id="email-training-notice">Fictional training example. Never enter actual credentials.</p>
+                </header>
+                <dl class="email-card__details">
+                    <div>
+                        <dt>From</dt>
+                        <dd>IT Support <span class="email-card__address">&lt;helpdesk@workplace-alert.example&gt;</span></dd>
+                    </div>
+                    <div>
+                        <dt>Subject</dt>
+                        <dd>Urgent account verification</dd>
+                    </div>
+                </dl>
+                <div class="email-card__body">
+                    <p>Your account will be disabled in 30 minutes unless you sign in using the supplied link. Please confirm your username and password to keep your account active.</p>
+                    <p class="email-card__link-label">Verification link (non-clickable training text):</p>
+                    <p class="email-card__fictional-link">https://verify.workplace-alert.example/account</p>
+                </div>
+            </article>
+
+            <form id="scenario-choice-form" aria-label="Scenario response">
+                <fieldset id="scenario-choices" class="scenario-choices" aria-describedby="choice-hint">
+                    <legend>What would you do?</legend>
+                    <label class="scenario-choice" for="choice-a">
+                        <input id="choice-a" type="radio" name="option_id" value="A" required>
+                        <span><strong>A.</strong> Contact IT using the official company directory and report the message.</span>
+                    </label>
+                    <label class="scenario-choice" for="choice-b">
+                        <input id="choice-b" type="radio" name="option_id" value="B" required>
+                        <span><strong>B.</strong> Reply to the sender and ask whether the message is genuine.</span>
+                    </label>
+                    <label class="scenario-choice" for="choice-c">
+                        <input id="choice-c" type="radio" name="option_id" value="C" required>
+                        <span><strong>C.</strong> Open the link and enter the requested login details.</span>
+                    </label>
+                </fieldset>
+                <p id="choice-hint" class="start-screen__reassurance">Select one option to enable Confirm choice. You can confirm only once.</p>
+                <div class="start-screen__actions">
+                    <button id="confirm-choice-button" class="button button--primary" type="submit" aria-describedby="choice-hint" disabled>Confirm choice</button>
+                    <button id="scenario-leave-button" class="button button--secondary" type="button">Leave</button>
+                </div>
+                <p id="choice-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
+            </form>
         </section>
 
         <section id="left-session-screen" class="start-screen" aria-labelledby="left-session-title" hidden>

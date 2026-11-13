@@ -1,4 +1,4 @@
-/* Start screen only. Colours follow the team's original graduation-path logo. */
+/* Frontend screens. Colours follow the team's original graduation-path logo. */
 :root {
     color-scheme: light;
     --navy: #0c394f;
@@ -241,7 +241,7 @@ main {
     cursor: pointer;
 }
 
-/* Shared buttons; game.js supplies the start-screen actions. */
+/* Shared buttons; game.js supplies the screen actions. */
 .start-screen__actions {
     display: flex;
     flex-wrap: wrap;
@@ -302,7 +302,7 @@ main {
     font-size: 0.875rem;
 }
 
-/* Temporary start message and the shared About, Help and Leave dialog. */
+/* Temporary confirmation message and the shared About, Help and Leave dialog. */
 .session-message {
     margin-top: 24px;
     padding: 24px;
@@ -390,4 +390,157 @@ main {
     }
 }
 
-/* TODO (Ahssan): Style the scenario, choices and feedback states in a later step. */
+/* First scenario: a fictional email and one accessible group of response choices. */
+.scenario-progress {
+    margin-bottom: 12px;
+    color: var(--teal);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.scenario-screen__title {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    letter-spacing: -0.035em;
+}
+
+.scenario-screen__introduction {
+    max-width: 70ch;
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 1.0625rem;
+}
+
+.email-card {
+    margin-block: 28px 32px;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.email-card__header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    border-radius: 12px 12px 0 0;
+    background: var(--soft-teal);
+}
+
+.email-card__header h3 {
+    margin-bottom: 8px;
+}
+
+.email-card__header p,
+.email-card__address {
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.email-card__details {
+    margin: 0;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+}
+
+.email-card__details > div {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 12px;
+}
+
+.email-card__details > div + div {
+    margin-top: 12px;
+}
+
+.email-card__details dt {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.email-card__details dd {
+    margin: 0;
+}
+
+.email-card__body {
+    padding: 24px;
+}
+
+.email-card__link-label {
+    margin-top: 24px;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.email-card__fictional-link {
+    margin-top: 4px;
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 0.9375rem;
+}
+
+.scenario-choices {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.scenario-choices legend {
+    margin-bottom: 20px;
+    padding: 0;
+    color: var(--navy);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.scenario-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.scenario-choice + .scenario-choice {
+    margin-top: 12px;
+}
+
+.scenario-choice input {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin: 3px 0 0;
+    accent-color: var(--teal);
+}
+
+.scenario-choice:has(input:checked) {
+    border-color: var(--teal);
+    background: var(--soft-teal);
+}
+
+.scenario-choice:has(input:checked) > span {
+    font-weight: 600;
+}
+
+.scenario-choice:has(input:disabled) {
+    cursor: default;
+}
+
+@media (max-width: 420px) {
+    .email-card__header,
+    .email-card__details,
+    .email-card__body {
+        padding: 20px;
+    }
+
+    .email-card__details > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+
+    .scenario-choice {
+        padding: 16px;
+    }
+}
+
+/* TODO (Ahssan): Style the feedback states in a later step. */
