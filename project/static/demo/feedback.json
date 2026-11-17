@@ -1,0 +1,23 @@
+{
+  "A": {
+    "outcome": "safe",
+    "score": 10,
+    "consequence": "IT confirms the message is phishing and removes it.",
+    "warning_signs": ["Urgency: a threat to disable the account in 30 minutes.", "A request for credentials: the message asks for a username and password.", "An unverified link: the sign-in address has not been confirmed through an official channel."],
+    "next_time": "Verify urgent requests through a known official channel."
+  },
+  "B": {
+    "outcome": "risky",
+    "score": 4,
+    "consequence": "The attacker still controls the conversation and can continue applying pressure.",
+    "warning_signs": ["Urgency: a threat to disable the account in 30 minutes.", "A request for credentials: the message asks for a username and password.", "An unverified link: the sign-in address has not been confirmed through an official channel."],
+    "next_time": "Do not verify through the same untrusted message."
+  },
+  "C": {
+    "outcome": "harmful",
+    "score": 0,
+    "consequence": "The simulated attacker obtains the credentials and can access the account.",
+    "warning_signs": ["Urgency: a threat to disable the account in 30 minutes.", "A request for credentials: the message asks for a username and password.", "An unverified link: the sign-in address has not been confirmed through an official channel."],
+    "next_time": "Never enter credentials through an unexpected link; contact IT directly."
+  }
+}

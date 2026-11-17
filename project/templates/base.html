@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CoreSense is a cybersecurity onboarding game for graduates starting their first job.">
+    <title>{% block title %}CoreSense | Graduate onboarding game{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/shared.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+</head>
+<body data-page="{% block page %}{% endblock %}" data-mode="{{ mode }}"
+      data-start-url="{{ page_url('index') }}" data-scenario-url="{{ page_url('scenario') }}"
+      data-feedback-url="{{ page_url('feedback') }}" data-completion-url="{{ page_url('completion') }}"
+      data-start-api="{{ request.script_root }}/api/start" data-answer-api="{{ request.script_root }}/api/answer"
+      data-demo-scenario="{{ url_for('static', filename='demo/scenario.json') }}"
+      data-demo-feedback="{{ url_for('static', filename='demo/feedback.json') }}">
+    <header class="site-header">
+        <h1 id="game-title" class="site-header__title">CoreSense</h1>
+        <p class="site-header__tagline">Graduate onboarding game</p>
+        <nav class="site-header__nav" aria-label="Game information">
+            <button id="about-game-button" class="nav-button" type="button" aria-haspopup="dialog" aria-controls="information-dialog">About the game</button>
+            <button id="help-button" class="nav-button" type="button" aria-haspopup="dialog" aria-controls="information-dialog">Help</button>
+            <button id="header-leave-button" class="button button--secondary" type="button">Leave</button>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <noscript><p class="session-message">Please enable JavaScript to use the game controls.</p></noscript>
+        {% if mode == 'demo' %}
+        <aside class="demo-banner" aria-label="Demo mode">
+            <strong>Demo preview — sample data and sample scores.</strong>
+            <p>This preview is separate from the game API. Results are for demonstration only.</p>
+            <a href="{{ url_for('index') }}" data-return-to-start>Switch to API mode</a>
+        </aside>
+        {% elif request.endpoint == 'index' %}
+        <aside class="demo-banner" aria-label="Preview options">
+            <p>A connected run needs the game API. To preview the screens without it, <a href="{{ url_for('index', mode='demo') }}" data-return-to-start>open the labelled demo preview</a>.</p>
+        </aside>
+        {% endif %}
+        <div id="page-content">
+            {% block content %}{% endblock %}
+        </div>
+        <section id="left-session-screen" class="start-screen" aria-labelledby="left-session-title" hidden>
+            <h2 id="left-session-title" tabindex="-1">You have left the session</h2>
+            <p class="start-screen__reassurance">You can return to the start screen whenever you are ready.</p>
+            <div class="start-screen__actions">
+                <button id="return-to-start-button" class="button button--primary" type="button">Return to start</button>
+            </div>
+        </section>
+    </main>
+    <!-- Native modal dialog supplies keyboard focus containment and Escape-to-cancel. -->
+    <dialog id="information-dialog" class="information-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-description"></p>
+        <form method="dialog" class="start-screen__actions">
+            <button id="dialog-close-button" class="button button--secondary" type="submit" value="cancel" autofocus>Close</button>
+            <button id="dialog-leave-button" class="button button--primary" type="submit" value="leave" hidden>Leave session</button>
+        </form>
+    </dialog>
+</body>
+</html>

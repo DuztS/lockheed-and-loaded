@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Session complete | CoreSense{% endblock %}
+{% block page %}completion{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/completion.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<section id="completion-screen" class="screen start-screen" aria-labelledby="completion-title" hidden>
+    <p class="scenario-progress">Your onboarding practice</p>
+    <h2 id="completion-title" class="scenario-screen__title" tabindex="-1">Session complete</h2>
+    <p class="start-screen__reassurance">Final score</p>
+    <p class="final-score"><span id="final-score"></span><span class="final-score__total"> / 10</span></p>
+    <section class="session-message" aria-labelledby="takeaway-title">
+        <h3 id="takeaway-title">Take this into your first job</h3>
+        <p>Verify urgent requests through a known official channel, such as the company directory. Avoid using contact details or sign-in links supplied in an unexpected message.</p>
+    </section>
+    <div class="start-screen__actions">
+        <button id="practise-again-button" class="button button--primary" type="button">Practise again</button>
+        <a class="button button--secondary" href="{{ page_url('index') }}" data-return-to-start>Return to start</a>
+    </div>
+    <p id="restart-status" class="form-status" role="status" aria-live="polite" tabindex="-1"></p>
+</section>
+{% include "_missing_result.html" %}
+{% endblock %}
