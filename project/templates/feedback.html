@@ -6,8 +6,15 @@
 {% endblock %}
 {% block content %}
 <section id="feedback-screen" class="screen start-screen" aria-labelledby="feedback-title" hidden>
-    <p class="scenario-progress">Scenario 1 of 1 — Feedback</p>
+    <div class="scenario-kicker">
+        <p id="round-position" class="scenario-progress"></p>
+        <p>Feedback</p>
+    </div>
+    <progress id="round-progress" class="scenario-progress-bar" aria-label="Challenges completed"></progress>
+    {% include "_run_totals.html" %}
     <h2 id="feedback-title" class="scenario-screen__title" tabindex="-1">Learn from your choice</h2>
+    <p id="feedback-scenario" class="scenario-screen__introduction"></p>
+    <p id="feedback-choice" class="feedback-detail" hidden></p>
     <div id="outcome-banner" class="outcome-banner">
         <span id="outcome-icon" class="outcome-icon" aria-hidden="true"></span>
         <strong id="outcome-label"></strong>
@@ -25,11 +32,17 @@
     <section class="session-message" aria-labelledby="next-time-title">
         <h3 id="next-time-title">Next time</h3>
         <p id="feedback-next-time"></p>
+        <p id="feedback-safer-reason" class="feedback-detail" hidden></p>
     </section>
-    <p class="result-score">Points for this scenario: <strong id="feedback-score"></strong> / 10</p>
-    <div class="start-screen__actions">
-        <a class="button button--primary" href="{{ page_url('completion') }}">Finish session</a>
+    <div class="result-actions">
+        <p class="result-score">Points for this scenario: <strong id="feedback-score"></strong> / <span id="feedback-maximum"></span></p>
+        <div class="result-navigation">
+            <a id="finish-session" class="button button--primary" href="{{ page_url('completion') }}" hidden>Finish session</a>
+            <button id="next-scenario" class="button button--primary" type="button" hidden>Next challenge</button>
+            <a class="button button--secondary" href="{{ page_url('overview') }}">Back to challenges</a>
+        </div>
     </div>
+    <p id="next-status" class="form-status" role="status"></p>
 </section>
 {% include "_missing_result.html" %}
 {% endblock %}

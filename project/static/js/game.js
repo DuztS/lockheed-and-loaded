@@ -1,7 +1,7 @@
 // Start and scenario controllers. Shared transport/state/dialogs live in shared.js.
 "use strict";
 
-(() => {
+(async () => {
     const game = window.CoreSense;
     if (game.config.page === "start") {
         const checkbox = document.getElementById("simulation-acknowledgement");
@@ -24,7 +24,7 @@
             status.textContent = "Starting your session…";
             try {
                 await game.startRun();
-                game.navigate(game.config.scenarioUrl);
+                game.navigate(game.config.overviewUrl);
             } catch (error) {
                 status.textContent = error.message;
                 game.focus("start-status");
@@ -35,29 +35,88 @@
         return;
     }
 
-    const state = game.readState();
-    if (!state) {
-        game.showMissing();
+    const run = await game.loadRun();
+    if (!run) {
+        if (!document.getElementById("page-content").hidden) game.showMissing();
         return;
     }
-    if (state.result) {
-        if (game.getResult(state)) {
-            document.getElementById("already-answered").hidden = false;
-            game.focus("already-answered-title");
-        } else {
-            game.showMissing();
-        }
+    if (run.result) {
+        document.getElementById("already-answered").hidden = false;
+        game.focus("already-answered-title");
         return;
     }
 
-    const scenario = state.run.scenario;
-    document.getElementById("scenario-title").textContent = scenario.title;
-    document.getElementById("scenario-introduction").textContent = scenario.introduction;
-    document.getElementById("email-sender").textContent = scenario.sender_name;
-    document.getElementById("email-address").textContent = `<${scenario.sender_email}>`;
-    document.getElementById("email-subject").textContent = scenario.title;
-    document.getElementById("email-message").textContent = scenario.message;
-    document.getElementById("email-verification-link").textContent = scenario.verification_link;
+    const scenario = run.scenario;
+    game.renderProgress(run);
+    const setText = (id, value) => { document.getElementById(id).textContent = value; };
+    setText("round-channel", game.channelLabels[scenario.channel] ?? "Workplace situation");
+    setText("scenario-title", scenario.title);
+    setText("scenario-introduction", scenario.introduction);
+    if (scenario.channel === "email") {
+        setText("email-sender", scenario.sender_name);
+        setText("email-address", scenario.sender_email ? `<${scenario.sender_email}>` : "");
+        setText("email-subject", scenario.title);
+        setText("email-message", scenario.email_message);
+        setText("email-verification-link", scenario.verification_link);
+        document.getElementById("email-link").hidden = !scenario.verification_link;
+        document.getElementById("email-card").hidden = false;
+    } else {
+        const labels = {
+            call: "Incoming call", document: "Shared file preview",
+            authenticator: "Phone notification", chat: "Workplace message",
+            request: "Workplace request"
+        };
+        setText("mock-channel", labels[scenario.channel] ?? "Simulated situation");
+        setText("mock-title", scenario.file_name || scenario.prompt_title || scenario.sender_name || scenario.title);
+        setText("mock-details", [scenario.caller_id, scenario.sender_email || (
+            scenario.file_name ? scenario.sender_name : ""
+        )].filter(Boolean).join(" · "));
+        setText("mock-message", scenario.message);
+        setText("mock-link-label", scenario.link_label || "Link shown for training");
+        setText("mock-link-text", scenario.verification_link);
+        document.getElementById("mock-link").hidden = !scenario.verification_link;
+        const mock = document.getElementById("mock-card");
+        mock.dataset.channel = scenario.channel;
+        mock.hidden = false;
+    }
+
+    const report = document.getElementById("report-concern-button");
+    const reportPanel = document.getElementById("report-panel");
+    const issueForm = document.getElementById("issue-report-form");
+    const description = document.getElementById("issue-description");
+    const submitIssue = document.getElementById("submit-issue-button");
+    const issueConfirmation = document.getElementById("issue-confirmation");
+    const count = document.getElementById("issue-count");
+    const page = `Scenario ${run.position} of ${run.total}: ${scenario.title} (${game.config.scenarioUrl})`;
+    const limit = description.maxLength;
+    setText("issue-page", `Page: ${page}`);
+
+    report.hidden = !scenario.report_available || game.config.mode === "demo";
+    report.addEventListener("click", () => {
+        reportPanel.hidden = !reportPanel.hidden;
+        report.setAttribute("aria-expanded", String(!reportPanel.hidden));
+        if (!reportPanel.hidden) description.focus();
+    });
+
+    function updateIssueForm() {
+        count.textContent = `${description.value.length} / ${limit} characters`;
+        submitIssue.disabled = !description.value.trim() || description.value.length > limit;
+    }
+
+    description.addEventListener("input", () => {
+        issueConfirmation.textContent = "";
+        updateIssueForm();
+    });
+    issueForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        updateIssueForm();
+        if (submitIssue.disabled) return;
+
+        issueForm.reset();
+        updateIssueForm();
+        issueConfirmation.textContent = "Thanks for your report.";
+    });
+
     const options = document.getElementById("choice-options");
     scenario.choices.forEach((choice, index) => {
         const label = document.createElement("label");
@@ -95,10 +154,14 @@
         button.textContent = "Submitting…";
         status.textContent = "Submitting your choice. Please wait…";
         try {
-            await game.submitChoice(selected().value);
+            await game.submitChoice(run, selected().value);
             accepted = true;
             game.navigate(game.config.feedbackUrl);
         } catch (error) {
+            if (error.status === 409 && game.runStillOpen(run.run_id)) {
+                window.location.reload();
+                return;
+            }
             accepted = Boolean(error.accepted);
             status.textContent = error.message;
             submitting = false;
