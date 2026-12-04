@@ -10,7 +10,7 @@ const render=spawnSync('python3', ['-c', `
 import json
 from app import app
 client=app.test_client()
-paths=[p+q for p in ('/','/scenario','/feedback','/completion') for q in ('','?mode=demo')]
+paths=[p+q for p in ('/','/overview','/scenario','/feedback','/completion') for q in ('','?mode=demo')]
 print(json.dumps({p:client.get(p).get_data(as_text=True) for p in paths}))
 `], {cwd:root,encoding:'utf8'});
 if(render.status!==0) throw new Error(render.stderr || 'Python with Flask is required to render test fixtures.');
@@ -19,7 +19,7 @@ const key='coresense.frontend.v1';
 const scenario=JSON.parse(await readFile(root+'/static/demo/scenario.json','utf8'));
 const examples=JSON.parse(await readFile(root+'/static/demo/feedback.json','utf8'));
 const sources={};
-for(const file of ['shared.js','game.js','feedback.js','completion.js']) {
+for(const file of ['shared.js','game.js','overview.js','feedback.js','completion.js']) {
   sources[file]=await readFile(root+'/static/js/'+file,'utf8');
   new vm.Script(sources[file],{filename:file});
   assert(!sources[file].includes('innerHTML'));
@@ -82,7 +82,7 @@ async function load(path,store=new Map(),api=null){
   }});
   for(const e of doc.elements.filter(e=>e.tag==='script')){
     const file=e.attrs.src.split('/').at(-1);
-    if(sources[file])new vm.Script(sources[file],{filename:file}).runInContext(context);
+    if(sources[file])await new vm.Script(sources[file],{filename:file}).runInContext(context);
   }
   return {doc,store,nav,requests,game:win.CoreSense,get:id=>doc.getElementById(id)};
 }
@@ -100,10 +100,10 @@ export async function runChecks(){
  const report=[];
  for(const [id,result] of Object.entries(examples)){
   const store=new Map(); let env=await load('/?mode=demo',store);await start(env);
-  assert.equal(env.nav.at(-1),'/scenario?mode=demo');
-  const firstRun=env.game.readState().run.run_id;
-  assert.equal(env.game.getResult(),null);
-  assert(!JSON.stringify(env.game.readState().run.scenario).includes('"score"'));
+  assert.equal(env.nav.at(-1),'/overview?mode=demo');
+  const firstRun=JSON.parse(store.get(key)).run.run_id;
+  assert.equal((await env.game.loadRun())?.result ?? null,null);
+  assert(!JSON.stringify(JSON.parse(store.get(key)).run.scenario).includes('"score"'));
   env=await load('/scenario?mode=demo',store);
   assert.equal(env.doc.activeElement.id,'scenario-title');
   assert(env.doc.elements.filter(e=>e.type==='radio').every(e=>!e.checked));
@@ -113,7 +113,7 @@ export async function runChecks(){
   assert.equal(env.nav.at(-1),'/feedback?mode=demo');
   const count=env.requests.length;
   await env.get('scenario-choice-form').emit('submit');assert.equal(env.requests.length,count);
-  assert.equal(env.game.getResult().score,result.score);
+  assert.equal((await env.game.loadRun())?.result?.score,result.score);
   for(let refresh=0;refresh<2;refresh++){
    env=await load('/feedback?mode=demo',store);
    assert.equal(env.get('feedback-screen').hidden,false);
@@ -126,9 +126,11 @@ export async function runChecks(){
    assert.equal(env.get('final-score').textContent,String(result.score));
    assert.equal(env.get('completion-screen').hidden,false);
   }
-  await env.get('practise-again-button').emit('click');
-  assert.notEqual(env.game.readState().run.run_id,firstRun);
-  assert.equal(env.game.getResult(),null);
+  await env.get('completion-return-to-start').emit('click');
+  assert(!store.has(key));
+  env=await load('/?mode=demo',store);await start(env);
+  assert.notEqual(JSON.parse(store.get(key)).run.run_id,firstRun);
+  assert.equal((await env.game.loadRun())?.result ?? null,null);
   const missing=await load('/feedback?mode=demo',store);
   assert.equal(missing.get('missing-result').hidden,false);
   report.push('DEMO '+id+': navigation, '+result.outcome+', '+result.score+'/10, refresh, duplicate guard and fresh-run clearing passed');
@@ -140,44 +142,78 @@ export async function runChecks(){
  let env=await load('/completion?mode=demo',damaged);
  assert.equal(env.get('missing-result').hidden,false);assert.equal(env.get('final-score').textContent,'');
  report.push('Missing and malformed session data: return-to-start state, no invented score');
- let runNumber=0;const apiCalls=[];
+ let runNumber=0;
+ const runs=new Map();
  const api=async(url,options)=>{
-  apiCalls.push({url,options});
-  if(url.endsWith('/api/start'))return Response.json({run_id:'server-run-'+(++runNumber),scenario});
-  const body=JSON.parse(options.body);assert.deepEqual(Object.keys(body).sort(),['option_id','run_id','scenario_id']);
-  return Response.json(examples[body.option_id]);
+  if(url.endsWith('/api/start')){
+   const run_id='server-run-'+(++runNumber);
+   runs.set(run_id,null);
+   return Response.json({run_id,scenario});
+  }
+  const body=JSON.parse(options.body);
+  if(url.endsWith('/api/leave')){
+   runs.delete(body.run_id);
+   return new Response(null,{status:204});
+  }
+  if(url.endsWith('/api/run')){
+   if(!runs.has(body.run_id)) return Response.json({error:'Unknown run'},{status:404});
+   const result=runs.get(body.run_id);
+   return Response.json({run_id:body.run_id,scenario,result,position:1,total:1,complete:Boolean(result),
+    progress:{earned:result?.score??0,possible:10,completed:result?1:0},
+    overview:[{id:scenario.id,title:scenario.title,channel:'email',result}],
+    summary:result?{score:result.score,maximum:10,results:[{...result,title:scenario.title}]}:null});
+  }
+  assert(url.endsWith('/api/answer'));
+  assert.deepEqual(Object.keys(body).sort(),['option_id','run_id','scenario_id']);
+  const result=examples[body.option_id];
+  runs.set(body.run_id,result);
+  return Response.json(result);
  };
- const store=new Map();env=await load('/',store,api);await start(env);
- assert.equal(env.game.readState().run.run_id,'server-run-1');
- env=await load('/scenario',store,api);await choose(env,'B');
+ const liveStore=new Map();
+ env=await load('/',liveStore,api);await start(env);
+ assert.equal(env.nav.at(-1),'/overview');
+ env=await load('/overview',liveStore,api);
+ assert.equal(env.get('overview-progress-label').textContent,'0 of 1 completed');
+ env=await load('/scenario',liveStore,api);await choose(env,'B');
  await env.get('scenario-choice-form').emit('submit');assert.equal(env.nav.at(-1),'/feedback');
- env=await load('/completion',store,api);assert.equal(env.get('final-score').textContent,'4');
- await env.get('practise-again-button').emit('click');
- assert.equal(runNumber,2);assert.equal(env.game.readState().run.run_id,'server-run-2');assert.equal(env.game.getResult(),null);
- report.push('MOCK API contract: accepted response display; exact answer fields without a score; Practise again calls start again');
- const stale=JSON.stringify({mode:'api',run:{run_id:'stale',scenario},result:{run_id:'stale',scenario_id:scenario.id,option_id:'A',feedback:examples.A}});
+ env=await load('/completion',liveStore,api);assert.equal(env.get('final-score').textContent,'4');
+ assert(!liveStore.get(key).includes('"score"'));
+ await env.get('completion-return-to-start').emit('click');
+ assert(!liveStore.has(key));
+ env=await load('/',liveStore,api);await start(env);
+ assert.equal(runNumber,2);assert.equal((await env.game.loadRun()).result,null);
+ report.push('MOCK API: overview, identifier-only answer, score read from server and fresh replay');
+
+ const stale=JSON.stringify({mode:'api',run:{run_id:'stale'}});
  const failStore=new Map([[key,stale]]);
  env=await load('/',failStore,()=>Response.json({error:'API unavailable'},{status:503}));await start(env);
- assert.equal(env.nav.length,0);assert.equal(env.game.readState(),null);assert(env.get('start-status').textContent.includes('503'));
+ assert.equal(env.nav.length,0);assert(!failStore.has(key));assert(env.get('start-status').textContent.includes('503'));
  assert(!env.requests.some(x=>x.url.includes('/demo/')));
- report.push('MOCK failed start: clears stale result, reports error and does not fall back to demo');
- const answerStore=new Map([[key,JSON.stringify({mode:'api',run:{run_id:'test-run',scenario},result:null})]]);
- env=await load('/scenario',answerStore,()=>Response.json({error:'Try later'},{status:503}));await choose(env,'C');
- await env.get('scenario-choice-form').emit('submit');
- assert.equal(env.nav.length,0);assert.equal(env.game.getResult(),null);assert.equal(env.get('confirm-choice-button').disabled,false);
+ report.push('MOCK failed start clears stale run and never falls back to demo');
+
+ env=await load('/scenario',liveStore,(url,options)=>url.endsWith('/api/answer')
+  ?Response.json({error:'Try later'},{status:503}):api(url,options));
+ await choose(env,'C');await env.get('scenario-choice-form').emit('submit');
+ assert.equal(env.nav.length,0);assert.equal(env.get('confirm-choice-button').disabled,false);
  assert(!env.requests.some(x=>x.url.includes('/demo/')));
- report.push('MOCK failed answer: remains on scenario, reports error, allows explicit retry, never opens demo feedback');
+ report.push('MOCK failed answer stays on scenario and allows retry');
+
  let release;const wait=new Promise(r=>release=r);let answerCalls=0;
- env=await load('/scenario',answerStore,async()=>{answerCalls++;await wait;return Response.json(examples.C);});await choose(env,'C');
+ env=await load('/scenario',liveStore,async(url,options)=>{
+  if(url.endsWith('/api/answer')){answerCalls++;await wait;}
+  return api(url,options);
+ });
+ await choose(env,'C');
  const first=env.get('scenario-choice-form').emit('submit');await env.get('scenario-choice-form').emit('submit');
  assert.equal(answerCalls,1);assert.equal(env.get('confirm-choice-button').disabled,true);assert.equal(env.nav.length,0);
  release();await first;assert.equal(env.nav.at(-1),'/feedback');
- report.push('MOCK pending answer: duplicate clicks blocked; navigation waits for successful response');
- env=await load('/completion',answerStore,()=>Response.json({error:'Cannot start'},{status:503}));
- await env.get('practise-again-button').emit('click');
- assert.equal(env.game.getResult(),null);assert.equal(env.doc.querySelector('.final-score').hidden,true);
- const refreshed=await load('/completion',answerStore,api);assert.equal(refreshed.get('missing-result').hidden,false);
- report.push('MOCK failed restart: old score hidden, old result removed, refresh cannot resurrect it');
+ report.push('MOCK pending answer blocks duplicate clicks until accepted');
+
+ env=await load('/completion',liveStore,api);
+ await env.get('completion-return-to-start').emit('click');
+ assert(!liveStore.has(key));
+ const refreshed=await load('/completion',liveStore,api);assert.equal(refreshed.get('missing-result').hidden,false);
+ report.push('MOCK Return to start clears old results');
  return report;
 }
 

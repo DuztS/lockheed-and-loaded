@@ -10,18 +10,26 @@
     {% block scripts %}{% endblock %}
 </head>
 <body data-page="{% block page %}{% endblock %}" data-mode="{{ mode }}"
-      data-start-url="{{ page_url('index') }}" data-scenario-url="{{ page_url('scenario') }}"
+      data-start-url="{{ page_url('index') }}" data-overview-url="{{ page_url('overview') }}" data-scenario-url="{{ page_url('scenario') }}"
       data-feedback-url="{{ page_url('feedback') }}" data-completion-url="{{ page_url('completion') }}"
       data-start-api="{{ request.script_root }}/api/start" data-answer-api="{{ request.script_root }}/api/answer"
+      data-run-api="{{ url_for('run_status') }}" data-next-api="{{ url_for('next_scenario') }}"
+      data-select-api="{{ url_for('select_scenario') }}"
+      data-report-api="{{ url_for('report') }}" data-leave-api="{{ url_for('leave') }}"
       data-demo-scenario="{{ url_for('static', filename='demo/scenario.json') }}"
       data-demo-feedback="{{ url_for('static', filename='demo/feedback.json') }}">
     <header class="site-header">
-        <h1 id="game-title" class="site-header__title">CoreSense</h1>
+        <h1 id="game-title" class="site-header__title">
+            <img src="{{ url_for('static', filename='images/coresense-logo-disc.png') }}" width="32" height="32" alt="">
+            CoreSense
+        </h1>
         <p class="site-header__tagline">Graduate onboarding game</p>
         <nav class="site-header__nav" aria-label="Game information">
             <button id="about-game-button" class="nav-button" type="button" aria-haspopup="dialog" aria-controls="information-dialog">About the game</button>
             <button id="help-button" class="nav-button" type="button" aria-haspopup="dialog" aria-controls="information-dialog">Help</button>
-            <button id="header-leave-button" class="button button--secondary" type="button">Leave</button>
+            {% if request.endpoint != 'index' %}
+            <button id="header-leave-button" class="button button--secondary" type="button" aria-haspopup="dialog" aria-controls="information-dialog">Leave</button>
+            {% endif %}
         </nav>
     </header>
 

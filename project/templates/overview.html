@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Scenario overview | CoreSense{% endblock %}
+{% block page %}overview{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/overview.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<section id="overview-screen" class="start-screen" aria-labelledby="overview-title" hidden>
+    <h2 id="overview-title" class="scenario-screen__title" tabindex="-1">Your onboarding challenges</h2>
+    <p class="scenario-screen__introduction">Play in order or pick any challenge. Reopen a completed challenge to review your feedback.</p>
+    <div class="overview-progress">
+        {% include "_run_totals.html" %}
+        <progress id="overview-progress" class="scenario-progress-bar" aria-label="Scenarios completed"></progress>
+    </div>
+    <ol id="scenario-list" class="scenario-list"></ol>
+    <div class="start-screen__actions">
+        <button id="play-in-order" class="button button--primary" type="button">Play in order</button>
+        <a id="view-final-results" class="button button--primary" href="{{ page_url('completion') }}" hidden>View final results</a>
+    </div>
+    <p id="select-status" class="form-status" role="status" tabindex="-1"></p>
+</section>
+{% include "_missing_result.html" %}
+{% endblock %}

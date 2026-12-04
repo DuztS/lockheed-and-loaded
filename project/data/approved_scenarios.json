@@ -1,0 +1,390 @@
+[
+    {
+        "scenario": {
+            "id": "it-reset-01",
+            "title": "Urgent account verification",
+            "message": "It is your first week at work. An email displaying the name IT Support says your account will be disabled in 30 minutes unless you sign in using the supplied link. The message asks you to confirm your username and password.",
+            "choices": [
+                {
+                    "id": "A",
+                    "text": "Contact IT using the official company directory and report the message."
+                },
+                {
+                    "id": "B",
+                    "text": "Reply to the sender and ask whether the message is genuine."
+                },
+                {
+                    "id": "C",
+                    "text": "Open the link and enter the requested login details."
+                }
+            ],
+            "introduction": "It is your first week at work. You receive this email from someone displaying the name IT Support.",
+            "sender_name": "IT Support",
+            "sender_email": "helpdesk@workplace-alert.example",
+            "verification_link": "https://verify.workplace-alert.example/account",
+            "email_message": "Your account will be disabled in 30 minutes unless you sign in using the supplied link. Please confirm your username and password to keep your account active.",
+            "channel": "email",
+            "report_available": true
+        },
+        "answers": {
+            "A": {
+                "outcome": "safe",
+                "score": 10,
+                "consequence": "IT confirms the message is a phishing attempt and removes it.",
+                "next_time": "Use a known official channel to verify urgent requests.",
+                "warning_signs": [
+                    "Urgency: a 30-minute deadline pressures you to act quickly.",
+                    "Request for credentials: legitimate IT teams do not ask for your password.",
+                    "Unverified link: the sign-in link was not confirmed through an official channel."
+                ]
+            },
+            "B": {
+                "outcome": "risky",
+                "score": 4,
+                "consequence": "The attacker still controls the conversation and can continue pressuring the employee.",
+                "next_time": "Do not verify a request through the same untrusted message.",
+                "warning_signs": [
+                    "Urgency: a 30-minute deadline pressures you to act quickly.",
+                    "Request for credentials: legitimate IT teams do not ask for your password.",
+                    "Unverified link: the sign-in link was not confirmed through an official channel."
+                ]
+            },
+            "C": {
+                "outcome": "harmful",
+                "score": 0,
+                "consequence": "The simulated attacker obtains the credentials and can access the account.",
+                "next_time": "Never enter credentials through an unexpected link; contact IT directly.",
+                "warning_signs": [
+                    "Urgency: a 30-minute deadline pressures you to act quickly.",
+                    "Request for credentials: legitimate IT teams do not ask for your password.",
+                    "Unverified link: the sign-in link was not confirmed through an official channel."
+                ]
+            }
+        },
+        "report_feedback": "It makes sense to report this unexpected request through your official security channel. You can still choose how to respond."
+    },
+    {
+        "scenario": {
+            "id": "helpdesk-call-02",
+            "channel": "call",
+            "introduction": "Your phone rings during your first week at work.",
+            "sender_name": "Internal Helpdesk?",
+            "caller_id": "Caller ID withheld",
+            "title": "Unexpected helpdesk call",
+            "message": "Incoming call from “Internal Helpdesk?” with caller ID withheld. The caller says they are setting up your work laptop and asks for the one-time code that just arrived on your phone.",
+            "choices": [
+                {
+                    "id": "A",
+                    "text": "Read out the code."
+                },
+                {
+                    "id": "B",
+                    "text": "End the call and use the published helpdesk number."
+                },
+                {
+                    "id": "C",
+                    "text": "End the call."
+                }
+            ],
+            "report_available": true
+        },
+        "answers": {
+            "A": {
+                "outcome": "harmful",
+                "score": 0,
+                "consequence": "The simulated caller may be able to finish a sign-in using the code.",
+                "warning_signs": [
+                    "The call was unexpected.",
+                    "The caller's identity is unverified and their number is withheld.",
+                    "They ask you to share an authentication code."
+                ],
+                "safer_reason": "Ending the call keeps the code private. The published helpdesk can check whether the request was genuine.",
+                "next_time": "Keep one-time sign-in codes to yourself."
+            },
+            "B": {
+                "outcome": "safe",
+                "score": 10,
+                "consequence": "The helpdesk can check for a real setup request. The caller never receives the code.",
+                "warning_signs": [
+                    "The call was unexpected.",
+                    "The caller's identity is unverified and their number is withheld.",
+                    "They ask you to share an authentication code."
+                ],
+                "safer_reason": "An independently sourced helpdesk number lets you verify the request through a channel you know.",
+                "next_time": "Use the company directory to look up the number."
+            },
+            "C": {
+                "outcome": "safe",
+                "score": 10,
+                "consequence": "The caller gets no code. The helpdesk is unaware of the call.",
+                "warning_signs": [
+                    "The call was unexpected.",
+                    "The caller's identity is unverified and their number is withheld.",
+                    "They ask you to share an authentication code."
+                ],
+                "safer_reason": "Hanging up stops the immediate request. You can also contact IT so they can investigate.",
+                "next_time": "If a caller asked for a code, consider notifying IT after hanging up."
+            }
+        },
+        "report_feedback": "Reporting the unexpected request makes sense. IT can investigate the impersonation attempt. The report does not replace your response to the call."
+    },
+    {
+        "scenario": {
+            "id": "external-share-03",
+            "channel": "document",
+            "introduction": "You receive a file invitation from outside your organisation.",
+            "file_name": "onboarding_notes.docx",
+            "sender_email": "onboarding@external-share.example",
+            "title": "Shared onboarding document",
+            "message": "A preview of onboarding_notes.docx from an unfamiliar external account. The preview says you need to sign in again to read the whole document.",
+            "choices": [
+                {
+                    "id": "A",
+                    "text": "Sign in again through the share."
+                },
+                {
+                    "id": "B",
+                    "text": "Check the owner through a trusted route."
+                },
+                {
+                    "id": "C",
+                    "text": "Forward the share to colleagues to check."
+                }
+            ],
+            "report_available": true
+        },
+        "answers": {
+            "A": {
+                "outcome": "harmful",
+                "score": 0,
+                "consequence": "The simulated sign-in form could collect your work credentials.",
+                "warning_signs": [
+                    "You do not recognise the external sender.",
+                    "You were not expecting an onboarding document through this channel.",
+                    "The share asks for an additional sign-in before you can read it."
+                ],
+                "safer_reason": "Checking with the document owner through a trusted route gives you a way to confirm the share before interacting.",
+                "next_time": "Open your normal work file portal to look for the document."
+            },
+            "B": {
+                "outcome": "safe",
+                "score": 10,
+                "consequence": "The onboarding team confirms it did not send the share. Your credentials stay private.",
+                "warning_signs": [
+                    "You do not recognise the external sender.",
+                    "You were not expecting an onboarding document through this channel.",
+                    "The share asks for an additional sign-in before you can read it."
+                ],
+                "safer_reason": "Their known contact details give you an independent way to establish where the document came from.",
+                "next_time": "Verify unexpected external shares with the person who should own the file."
+            },
+            "C": {
+                "outcome": "risky",
+                "score": 4,
+                "consequence": "You avoid signing in, but colleagues might open the same request.",
+                "warning_signs": [
+                    "You do not recognise the external sender.",
+                    "You were not expecting an onboarding document through this channel.",
+                    "The share asks for an additional sign-in before you can read it."
+                ],
+                "safer_reason": "Ask the owner or security team through an approved route without forwarding the invitation to the wider team.",
+                "next_time": "Describe a suspicious file share using your organisation's reporting process."
+            }
+        },
+        "report_feedback": "Reporting is reasonable when an unexpected external share asks you to sign in. IT can check the invitation without you forwarding it to colleagues."
+    },
+    {
+        "scenario": {
+            "id": "authenticator-prompt-04",
+            "channel": "authenticator",
+            "introduction": "An unexpected notification appears on your phone.",
+            "prompt_title": "Approve sign-in?",
+            "title": "Unexpected sign-in prompt",
+            "message": "An authenticator notification asks “Approve sign-in?” for your work account. You have not tried to sign in.",
+            "choices": [
+                {
+                    "id": "A",
+                    "text": "Approve because it might be laptop setup."
+                },
+                {
+                    "id": "B",
+                    "text": "Deny the prompt and report it through the official route."
+                },
+                {
+                    "id": "C",
+                    "text": "Wait and see."
+                }
+            ],
+            "report_available": true
+        },
+        "answers": {
+            "A": {
+                "outcome": "harmful",
+                "score": 0,
+                "consequence": "The simulated sign-in may go through with your approval.",
+                "warning_signs": [
+                    "A sign-in prompt appeared without an action you started.",
+                    "The request targets your work account.",
+                    "The prompt offers approval even though you cannot match it to a login you initiated."
+                ],
+                "safer_reason": "Denying immediately blocks your approval of this attempt. Reporting alerts IT to investigate.",
+                "next_time": "Approve only prompts you can match to a sign-in you started."
+            },
+            "B": {
+                "outcome": "safe",
+                "score": 10,
+                "consequence": "The prompt is declined, and IT can investigate the unexpected request.",
+                "warning_signs": [
+                    "A sign-in prompt appeared without an action you started.",
+                    "The request targets your work account.",
+                    "The prompt offers approval even though you cannot match it to a login you initiated."
+                ],
+                "safer_reason": "Denial blocks your approval and the report gives IT context to check the account.",
+                "next_time": "If prompts repeat, keep denying them and contact IT."
+            },
+            "C": {
+                "outcome": "risky",
+                "score": 4,
+                "consequence": "You have not approved the sign-in, but IT gets no alert and another request may follow.",
+                "warning_signs": [
+                    "A sign-in prompt appeared without an action you started.",
+                    "The request targets your work account.",
+                    "The prompt offers approval even though you cannot match it to a login you initiated."
+                ],
+                "safer_reason": "Denying and reporting makes your response clear and starts the investigation sooner.",
+                "next_time": "Act on an unexpected prompt as soon as you can."
+            }
+        },
+        "report_feedback": "Reporting an unexpected sign-in prompt gives IT a chance to investigate activity on the account. You can still choose how to respond to the prompt."
+    },
+    {
+        "scenario": {
+            "id": "induction-chat-05",
+            "channel": "chat",
+            "introduction": "You spot an attendance reminder in a workplace chat.",
+            "sender_name": "Induction coordinator?",
+            "link_label": "Link shown in the message",
+            "verification_link": "https://confirm-attendance.example/induction",
+            "title": "Unexpected workplace chat link",
+            "message": "A message appears in a work chat from someone claiming to coordinate induction. It asks everyone to confirm their attendance through a fictional link by the end of the morning. You normally confirm through the staff portal.",
+            "choices": [
+                {
+                    "id": "A",
+                    "text": "Use the chat link to confirm attendance."
+                },
+                {
+                    "id": "B",
+                    "text": "Open the staff portal directly and check with the induction team if needed."
+                },
+                {
+                    "id": "C",
+                    "text": "Ask the same chat sender to confirm the link is genuine."
+                }
+            ],
+            "report_available": true
+        },
+        "answers": {
+            "A": {
+                "outcome": "harmful",
+                "score": 0,
+                "consequence": "The link opens a simulated form that asks for work details the sender should not receive.",
+                "warning_signs": [
+                    "The message comes from a person you do not recognise.",
+                    "The link is outside the usual staff portal.",
+                    "The short deadline pushes you to use the link immediately."
+                ],
+                "safer_reason": "Visiting the usual portal directly avoids relying on the sender's link.",
+                "next_time": "Use your bookmarked portal for routine work tasks."
+            },
+            "B": {
+                "outcome": "safe",
+                "score": 10,
+                "consequence": "The portal has no attendance action, and the induction team can confirm what was expected.",
+                "warning_signs": [
+                    "The message comes from a person you do not recognise.",
+                    "The link is outside the usual staff portal.",
+                    "The short deadline pushes you to use the link immediately."
+                ],
+                "safer_reason": "The known portal and team give you independent ways to check the message.",
+                "next_time": "Start from a known website when a chat asks you to take action."
+            },
+            "C": {
+                "outcome": "risky",
+                "score": 4,
+                "consequence": "You pause before clicking, but the sender can give you another assurance without proving their identity.",
+                "warning_signs": [
+                    "The message comes from a person you do not recognise.",
+                    "The link is outside the usual staff portal.",
+                    "The short deadline pushes you to use the link immediately."
+                ],
+                "safer_reason": "Checking through the official induction channel supplies independent evidence.",
+                "next_time": "Verify using a known contact instead of a reply to the original sender."
+            }
+        },
+        "report_feedback": "Reporting the unfamiliar chat link makes sense. Your security team can check the message while you verify the task through the usual portal."
+    },
+    {
+        "scenario": {
+            "id": "equipment-rota-06",
+            "channel": "request",
+            "introduction": "Your equipment collection slot needs to be booked.",
+            "sender_name": "Equipment team",
+            "title": "Routine workplace request",
+            "message": "A message asks you to add your name to the office equipment collection rota. Your induction schedule already mentions equipment collection, and the rota is available in the usual staff portal. The message also offers to take your details by reply if you have trouble.",
+            "choices": [
+                {
+                    "id": "A",
+                    "text": "Reply with your name, home address and personal number so the organiser has everything."
+                },
+                {
+                    "id": "B",
+                    "text": "Open the staff portal, check the rota matches your induction schedule and enter the requested name."
+                },
+                {
+                    "id": "C",
+                    "text": "Ignore the message without checking the staff portal."
+                }
+            ],
+            "report_available": true
+        },
+        "answers": {
+            "A": {
+                "outcome": "harmful",
+                "score": 0,
+                "consequence": "You disclose extra information that the equipment team does not need for the rota.",
+                "warning_signs": [
+                    "Compare the request with an event you were expecting.",
+                    "Confirm that the form is available through the usual staff portal.",
+                    "Check that the task asks only for the information it needs."
+                ],
+                "safer_reason": "Using the confirmed form limits disclosure to the information required.",
+                "next_time": "Share only what the approved process asks for."
+            },
+            "B": {
+                "outcome": "safe",
+                "score": 10,
+                "consequence": "You pick up your equipment through the expected process and disclose only the required information.",
+                "warning_signs": [
+                    "Compare the request with an event you were expecting.",
+                    "Confirm that the form is available through the usual staff portal.",
+                    "Check that the task asks only for the information it needs."
+                ],
+                "safer_reason": "The schedule and the portal together confirm the request and its purpose.",
+                "next_time": "A familiar request is easier to trust when you can confirm its details independently."
+            },
+            "C": {
+                "outcome": "risky",
+                "score": 4,
+                "consequence": "You avoid sharing information, but you miss the chance to reserve a collection time.",
+                "warning_signs": [
+                    "Compare the request with an event you were expecting.",
+                    "Confirm that the form is available through the usual staff portal.",
+                    "Check that the task asks only for the information it needs."
+                ],
+                "safer_reason": "Verifying through the portal lets you complete genuine work without relying on the message.",
+                "next_time": "Verify unexpected details before deciding whether to act or ignore them."
+            }
+        },
+        "report_feedback": "The request matches your induction schedule and usual portal. Check the rota directly. Report the message if the sender or request differs from what you can verify."
+    }
+]

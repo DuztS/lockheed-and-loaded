@@ -9,34 +9,23 @@
                     scams and making safer decisions in situations you could face
                     in your first job. How would you respond?
                 </p>
-                <!-- Original team logo; decorative here because the game name is already in the header. -->
-                <img class="start-screen__logo" src="{{ url_for('static', filename='images/logo-circle-line.png') }}" alt="" width="2048" height="2048">
+                <img class="start-screen__logo" src="{{ url_for('static', filename='images/coresense-logo-ring.png') }}" alt="" width="128" height="128">
             </div>
 
-            <div class="start-screen__content">
-                <section id="how-it-works" class="instructions" aria-labelledby="how-it-works-title">
-                    <h3 id="how-it-works-title">How it works</h3>
-                    <ol class="instructions__steps">
-                        <li>Read a workplace situation.</li>
-                        <li>Choose the action you would take.</li>
-                        <li>See what happens and learn the warning signs and a safer next step.</li>
-                    </ol>
-                    <p>Take your time. The game is untimed and you do not need technical knowledge to play.</p>
-                </section>
+            <section id="how-it-works" class="instructions" aria-labelledby="how-it-works-title">
+                <h3 id="how-it-works-title">How it works</h3>
+                <ol class="instructions__steps">
+                    <li>Read a workplace situation.</li>
+                    <li>Choose the action you would take.</li>
+                    <li>See what happens and learn the warning signs and a safer next step.</li>
+                </ol>
+                <p>Take your time. The game is untimed and you do not need technical knowledge to play.</p>
+            </section>
 
-                <aside id="before-you-play" class="simulation-notice" aria-labelledby="before-you-play-title">
-                    <h3 id="before-you-play-title">Before you play</h3>
-                    <p id="simulation-disclaimer">
-                        This is a simulated training game.
-                        <strong>Never enter real passwords or personal information.</strong>
-                    </p>
-                    <p>
-                        During a game, your answers are used to provide feedback and
-                        calculate a score. You can leave at any time.
-                    </p>
-                </aside>
-            </div>
-
+            <p id="simulation-disclaimer" class="start-screen__reassurance">
+                This game is a simulation. Your answers are used for feedback and scoring.
+                <strong>Never enter real passwords or personal information.</strong>
+            </p>
             <div class="start-screen__acknowledgement">
                 <input
                     id="simulation-acknowledgement"
@@ -52,12 +41,11 @@
 
             <div class="start-screen__actions">
                 <button id="start-game-button" class="button button--primary" type="button" aria-describedby="start-button-hint" disabled>Start the game</button>
-                <button id="leave-game-button" class="button button--secondary" type="button">Leave</button>
             </div>
             <p id="start-button-hint" class="start-screen__reassurance">Check the acknowledgement box to enable Start the game.</p>
 
             <p id="start-status" class="form-status" role="status" aria-live="polite" tabindex="-1"></p>
-            <p class="start-screen__reassurance">No account needed. No real messages are sent.</p>
+            <p class="start-screen__reassurance">No account needed. Reports are simulated.</p>
         </section>
 
 {% endblock %}

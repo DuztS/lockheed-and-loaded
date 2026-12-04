@@ -1,5 +1,5 @@
-// Shared navigation, API transport and an UNTRUSTED sessionStorage display copy.
-// The backend must validate runs, prevent duplicate answers and award every real score.
+// Shared navigation and API transport. Connected sessions retain only their run ID.
+// Demo mode keeps its labelled sample data in sessionStorage.
 "use strict";
 
 window.CoreSense = (() => {
@@ -10,7 +10,7 @@ window.CoreSense = (() => {
 
     function normaliseScenario(raw) {
         if (!raw || !isText(raw.id ?? raw.scenario_id) || !isText(raw.title)
-            || !isText(raw.message) || !Array.isArray(raw.choices) || raw.choices.length !== 3) {
+            || !isText(raw.message) || !Array.isArray(raw.choices) || ![3, 4].includes(raw.choices.length)) {
             throw new Error("The scenario response is incomplete. Return to start and try again.");
         }
         if (raw.choices.some((choice) => !choice || typeof choice !== "object")) {
@@ -30,12 +30,17 @@ window.CoreSense = (() => {
             title: raw.title,
             message: raw.message,
             choices,
-            introduction: isText(raw.introduction) ? raw.introduction
-                : "It is your first week at work. You receive this email from someone displaying the name IT Support.",
-            sender_name: isText(raw.sender_name) ? raw.sender_name : "IT Support",
-            sender_email: isText(raw.sender_email) ? raw.sender_email : "helpdesk@workplace-alert.example",
-            verification_link: isText(raw.verification_link) ? raw.verification_link
-                : "https://verify.workplace-alert.example/account"
+            channel: raw.channel ?? "email",
+            report_available: raw.report_available === true,
+            introduction: raw.introduction ?? "",
+            sender_name: raw.sender_name ?? "",
+            sender_email: raw.sender_email ?? "",
+            verification_link: raw.verification_link ?? "",
+            email_message: raw.email_message ?? raw.message,
+            caller_id: raw.caller_id ?? "",
+            file_name: raw.file_name ?? "",
+            prompt_title: raw.prompt_title ?? "",
+            link_label: raw.link_label ?? ""
         };
     }
 
@@ -53,7 +58,7 @@ window.CoreSense = (() => {
             if (!state || state.mode !== config.mode || !isText(state.run?.run_id)) {
                 return null;
             }
-            state.run.scenario = normaliseScenario(state.run.scenario);
+            if (config.mode === "demo") state.run.scenario = normaliseScenario(state.run.scenario);
             return state;
         } catch {
             return null;
@@ -81,7 +86,7 @@ window.CoreSense = (() => {
         const result = state?.result;
         if (!result || !validFeedback(result.feedback)
             || result.run_id !== state.run.run_id || result.scenario_id !== state.run.scenario.id
-            || !state.run.scenario.choices.some((choice) => choice.id === result.option_id)) {
+            || !state.run.scenario?.choices.some((choice) => choice.id === result.option_id)) {
             return null;
         }
         return result.feedback;
@@ -101,7 +106,9 @@ window.CoreSense = (() => {
                 const fallback = response.status === 404 && config.mode !== "demo"
                     ? "The game API is not available. Return to start to use the labelled demo preview."
                     : "The request was not accepted. Try again or return to start.";
-                throw new Error(`${detail || fallback} (HTTP ${response.status})`);
+                const error = new Error(`${detail || fallback} (HTTP ${response.status})`);
+                error.status = response.status;
+                throw error;
             }
             try {
                 return await response.json();
@@ -123,74 +130,141 @@ window.CoreSense = (() => {
         }
     }
 
-    async function startRun() {
-        // Clear the old display copy BEFORE requesting a new run, including on failure.
-        clearState();
-        const version = operationVersion;
-        let response;
-        if (config.mode === "demo") {
-            response = {
-                run_id: `demo-${crypto.randomUUID()}`,
-                scenario: await requestJSON(config.demoScenario)
-            };
-        } else {
-            response = await requestJSON(config.startApi, { method: "POST" });
-        }
-        if (version !== operationVersion) {
-            throw new Error("This attempt was cancelled.");
-        }
-        if (!response || !isText(response.run_id)) {
-            throw new Error("The server did not provide a valid run. Return to start and try again.");
-        }
-        saveState({
-            mode: config.mode,
-            run: { run_id: response.run_id, scenario: normaliseScenario(response.scenario) },
-            result: null
+    function runAction(url, body) {
+        return requestJSON(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
         });
     }
 
-    async function submitChoice(optionId) {
-        const state = readState();
-        if (!state || state.result || !state.run.scenario.choices.some((choice) => choice.id === optionId)) {
-            throw new Error("This run is unavailable or already answered. Return to start.");
-        }
-        let feedback;
-        if (config.mode === "demo") {
-            // The separate DEMO result file is fetched only after confirmation.
-            const examples = await requestJSON(config.demoFeedback);
-            feedback = examples[optionId];
-        } else {
-            feedback = await requestJSON(config.answerApi, {
+    function abandonRun() {
+        const runId = readState()?.run.run_id;
+        clearState();
+        if (runId && config.mode !== "demo") {
+            fetch(config.leaveApi, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                // Never submit a score, outcome or client-side assessment.
-                body: JSON.stringify({
-                    run_id: state.run.run_id,
-                    scenario_id: state.run.scenario.id,
-                    option_id: optionId
-                })
-            });
+                body: JSON.stringify({ run_id: runId }),
+                keepalive: true
+            }).catch(() => { /* Unreachable sessions expire on the server. */ });
         }
-        if (readState()?.run.run_id !== state.run.run_id) {
-            throw new Error("This attempt was cancelled. Return to start.");
+    }
+
+    async function startRun() {
+        abandonRun();
+        const version = operationVersion;
+        const response = config.mode === "demo" ? {
+            run_id: `demo-${crypto.randomUUID()}`,
+            scenario: await requestJSON(config.demoScenario)
+        } : await requestJSON(config.startApi, { method: "POST" });
+        if (version !== operationVersion) throw new Error("This attempt was cancelled.");
+        if (!isText(response?.run_id)) throw new Error("The server did not provide a valid run.");
+
+        const run = { run_id: response.run_id };
+        if (config.mode === "demo") run.scenario = normaliseScenario(response.scenario);
+        saveState({ mode: config.mode, run, result: null });
+    }
+
+    function runStillOpen(runId) {
+        return readState()?.run.run_id === runId;
+    }
+
+    async function loadRun() {
+        const state = readState();
+        if (!state) return null;
+        if (config.mode === "demo") {
+            const result = getResult(state);
+            const scenario = state.run.scenario;
+            return {
+                ...state.run, result, position: 1, total: 1, complete: Boolean(result),
+                progress: { earned: result?.score ?? 0, possible: 10, completed: result ? 1 : 0 },
+                overview: [{ id: scenario.id, title: scenario.title, channel: scenario.channel, result }],
+                summary: result ? {
+                    score: result.score, maximum: 10,
+                    results: [{ ...result, title: scenario.title }]
+                } : null
+            };
         }
-        if (!validFeedback(feedback)) {
-            const error = new Error("The answer response is incomplete. Start a fresh run; no result can be displayed.");
-            error.accepted = true;
-            throw error;
-        }
-        state.result = {
-            run_id: state.run.run_id,
-            scenario_id: state.run.scenario.id,
-            option_id: optionId,
-            feedback
-        };
         try {
-            saveState(state);
+            const view = await runAction(config.runApi, { run_id: state.run.run_id });
+            if (!runStillOpen(state.run.run_id)) return null;
+            return { ...view, scenario: normaliseScenario(view.scenario) };
         } catch (error) {
+            if (document.getElementById("missing-result-message")) {
+                document.getElementById("missing-result-message").textContent = error.message;
+            }
+            return null;
+        }
+    }
+
+    async function submitChoice(run, optionId) {
+        if (!runStillOpen(run.run_id) || run.result || !run.scenario.choices.some((choice) => choice.id === optionId)) {
+            throw new Error("This run is unavailable or already answered. Return to start.");
+        }
+        const demo = config.mode === "demo";
+        const feedback = demo
+            ? (await requestJSON(config.demoFeedback))[optionId]
+            : await runAction(config.answerApi, {
+                run_id: run.run_id, scenario_id: run.scenario.id, option_id: optionId
+            });
+        if (!runStillOpen(run.run_id)) throw new Error("This attempt was cancelled.");
+        if (!validFeedback(feedback)) {
+            const error = new Error("The answer response is incomplete. Reload this page to check your run.");
             error.accepted = true;
             throw error;
         }
+        if (demo) {
+            const state = readState();
+            state.result = { run_id: run.run_id, scenario_id: run.scenario.id, option_id: optionId, feedback };
+            saveState(state);
+        }
+    }
+
+    async function advanceRun(run) {
+        const view = await runAction(config.nextApi, {
+            run_id: run.run_id, scenario_id: run.scenario.id
+        });
+        if (runStillOpen(run.run_id)) navigate(view.complete ? config.completionUrl : config.scenarioUrl);
+    }
+
+    async function selectScenario(run, scenarioId) {
+        const view = config.mode === "demo" ? run : await runAction(config.selectApi, {
+            run_id: run.run_id, scenario_id: scenarioId
+        });
+        if (runStillOpen(run.run_id)) navigate(view.result ? config.feedbackUrl : config.scenarioUrl);
+    }
+
+    async function reportConcern(run) {
+        const response = await runAction(config.reportApi, {
+            run_id: run.run_id, scenario_id: run.scenario.id
+        });
+        return runStillOpen(run.run_id) ? response.message : "";
+    }
+
+    const channelLabels = {
+        email: "Email", call: "Phone call", document: "Shared document",
+        authenticator: "Sign-in prompt", chat: "Workplace chat", request: "Workplace request"
+    };
+
+    const outcomes = {
+        safe: { label: "Safe", icon: "✓" },
+        risky: { label: "Risky", icon: "!" },
+        harmful: { label: "Harmful", icon: "×" }
+    };
+
+    function renderRunTotals(run) {
+        const { earned, possible, completed } = run.progress;
+        document.getElementById("run-score").textContent = `${earned} / ${possible}`;
+        document.getElementById("overview-progress-label").textContent = `${completed} of ${run.total} completed`;
+    }
+
+    function renderProgress(run) {
+        document.getElementById("round-position").textContent = `Scenario ${run.position} of ${run.total}`;
+        const bar = document.getElementById("round-progress");
+        bar.max = run.total;
+        bar.value = run.progress.completed;
+        renderRunTotals(run);
     }
 
     function focus(id) {
@@ -228,14 +302,11 @@ window.CoreSense = (() => {
     });
     document.getElementById("help-button").addEventListener("click", (event) => {
         openDialog(event.currentTarget, "Help with CoreSense",
-            "Acknowledge the simulation, read the email, select one response and confirm. Review the feedback, then finish the session. Use Tab to move between controls, Space to select and arrow keys to change radio choices. Escape closes this dialog. Never enter real credentials.");
+            "Acknowledge the simulation, then play the challenges in order or choose one from the overview. Confirm one response per challenge. You can reopen completed challenges to review your feedback. Use Tab to move between controls, Space to select and arrow keys to change radio choices. Never enter real credentials.");
     });
-    document.querySelectorAll("[data-leave], #header-leave-button, #leave-game-button").forEach((button) => {
-        button.setAttribute("aria-haspopup", "dialog");
-        button.setAttribute("aria-controls", "information-dialog");
-        button.addEventListener("click", () => openDialog(button, "Leave this session?",
-            "Leaving clears this browser's current attempt and feedback display. You can return to the start screen afterwards.", true));
-    });
+    const leaveButton = document.getElementById("header-leave-button");
+    leaveButton?.addEventListener("click", () => openDialog(leaveButton, "Leave this session?",
+        "Leaving clears this browser's current attempt and feedback display. You can return to the start screen afterwards.", true));
     dialog.addEventListener("keydown", (event) => {
         if (event.key !== "Tab") return;
         const buttons = confirmLeaveButton.hidden ? [closeButton] : [closeButton, confirmLeaveButton];
@@ -245,10 +316,10 @@ window.CoreSense = (() => {
     });
     dialog.addEventListener("close", () => {
         if (dialog.returnValue === "leave") {
-            try { clearState(); } catch { /* The visible Leave state still prevents continuing this page. */ }
+            try { abandonRun(); } catch { /* The visible Leave state still prevents continuing this page. */ }
             document.getElementById("page-content").hidden = true;
             document.getElementById("left-session-screen").hidden = false;
-            document.getElementById("header-leave-button").disabled = true;
+            if (leaveButton) leaveButton.disabled = true;
             focus("left-session-title");
         } else {
             opener?.focus();
@@ -257,7 +328,7 @@ window.CoreSense = (() => {
     document.getElementById("return-to-start-button").addEventListener("click", () => navigate(config.startUrl));
     document.querySelectorAll("[data-return-to-start]").forEach((link) => {
         link.addEventListener("click", () => {
-            try { clearState(); } catch { /* Starting again will report blocked storage. */ }
+            try { abandonRun(); } catch { /* Starting again will report blocked storage. */ }
         });
     });
     // Revalidate pages restored from browser history instead of showing stale results.
@@ -265,5 +336,6 @@ window.CoreSense = (() => {
         if (event.persisted) window.location.reload();
     });
 
-    return { config, readState, getResult, startRun, submitChoice, showMissing, focus, navigate };
+    return { config, startRun, loadRun, runStillOpen, submitChoice, advanceRun, selectScenario, reportConcern,
+        showMissing, focus, navigate, channelLabels, outcomes, renderRunTotals, renderProgress };
 })();
