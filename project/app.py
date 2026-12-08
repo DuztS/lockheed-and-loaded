@@ -1,23 +1,43 @@
+from collections import deque
+from math import ceil
 from pathlib import Path
 import secrets
 from threading import Lock
 from time import monotonic
 
 from flask import Flask, jsonify, render_template, request, url_for
+from werkzeug.exceptions import RequestEntityTooLarge
 from scenarios import load_catalogue
 
 app = Flask(__name__)
 app.config.update(
     SCENARIO_DATABASE=Path(app.instance_path) / "scenarios.sqlite3",
     RUN_IDLE_SECONDS=1800,
+    MAX_CONTENT_LENGTH=4 * 1024,
+    START_LIMIT_REQUESTS=12,
+    START_LIMIT_WINDOW_SECONDS=60,
 )
 
 RUNS = {}
 RUN_LOCK = Lock()
+START_REQUESTS = {}
+START_LIMIT_LOCK = Lock()
 
 
 def error(message, status):
     return jsonify({"error": message}), status
+
+
+@app.before_request
+def enforce_api_body_limit():
+    if request.path.startswith("/api/"):
+        # Flask enforces MAX_CONTENT_LENGTH on read. Read even routes that do not parse JSON.
+        request.get_data()
+
+
+@app.errorhandler(RequestEntityTooLarge)
+def oversized_request(_exception):
+    return error(f"Request body exceeds the {app.config['MAX_CONTENT_LENGTH']}-byte limit.", 413)
 
 
 @app.after_request
@@ -121,8 +141,32 @@ def run_view(run_id, run):
     return view
 
 
+def reserve_start(address):
+    """Return seconds until a start is available, or zero when it is allowed."""
+    limit = app.config["START_LIMIT_REQUESTS"]
+    window = app.config["START_LIMIT_WINDOW_SECONDS"]
+    with START_LIMIT_LOCK:
+        now = monotonic()
+        cutoff = now - window
+        for stale_address in [key for key, times in START_REQUESTS.items() if times[-1] <= cutoff]:
+            del START_REQUESTS[stale_address]
+        times = START_REQUESTS.setdefault(address, deque())
+        while times and times[0] <= cutoff:
+            times.popleft()
+        if len(times) >= limit:
+            return ceil(times[0] + window - now)
+        times.append(now)
+        return 0
+
+
 @app.post("/api/start")
 def start():
+    retry_after = reserve_start(request.remote_addr or "unknown")
+    if retry_after:
+        response = jsonify({"error": f"Too many game starts. Try again in {retry_after} seconds."})
+        response.headers["Retry-After"] = str(retry_after)
+        return response, 429
+
     database = Path(app.config["SCENARIO_DATABASE"])
     database.parent.mkdir(parents=True, exist_ok=True)
     catalogue = load_catalogue(database)

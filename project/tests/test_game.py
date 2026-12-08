@@ -85,14 +85,17 @@ HIDDEN_KEYS = {
 # Fixtures and helpers
 # ---------------------------------------------------------------------------
 @pytest.fixture
-def client():
+def client(monkeypatch, tmp_path):
     """Flask test client. Uses create_app() if app.py provides one (which also
     gives each test a fresh in-memory store), otherwise the module's app."""
     if hasattr(app_module, "create_app"):
         flask_app = app_module.create_app()
     else:
         flask_app = app_module.app
-    flask_app.config.update(TESTING=True)
+    monkeypatch.setitem(flask_app.config, "TESTING", True)
+    monkeypatch.setitem(flask_app.config, "SCENARIO_DATABASE", tmp_path / "scenarios.sqlite3")
+    monkeypatch.setattr(app_module, "RUNS", {})
+    monkeypatch.setattr(app_module, "START_REQUESTS", {})
     with flask_app.test_client() as test_client:
         yield test_client
 

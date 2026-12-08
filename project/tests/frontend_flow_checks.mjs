@@ -209,6 +209,38 @@ export async function runChecks(){
  release();await first;assert.equal(env.nav.at(-1),'/feedback');
  report.push('MOCK pending answer blocks duplicate clicks until accepted');
 
+ const conflictStore=new Map();
+ env=await load('/',conflictStore,api);await start(env);
+ let conflicts=0;
+ let reviewedScenario;
+ env=await load('/scenario',conflictStore,(url,options)=>{
+  const body=JSON.parse(options.body);
+  if(url.endsWith('/api/answer')){
+   conflicts++;
+   runs.set(body.run_id,examples.A);
+   return Response.json({error:'This scenario has already been answered.'},{status:409});
+  }
+  if(url.endsWith('/api/select')){
+   reviewedScenario=body.scenario_id;
+   return Response.json({result:runs.get(body.run_id)});
+  }
+  return api(url,options);
+ });
+ await choose(env,'C');
+ await env.get('scenario-choice-form').emit('submit');
+ assert.equal(env.get('scenario-screen').hidden,true);
+ assert.equal(env.get('already-answered').hidden,false);
+ assert.equal(env.doc.activeElement.id,'already-answered-title');
+ assert.equal(env.get('confirm-choice-button').disabled,true);
+ assert.equal(env.get('confirm-choice-button').textContent.includes('Retry'),false);
+ await env.get('scenario-choice-form').emit('submit');assert.equal(conflicts,1);
+ await env.get('review-recorded-choice').emit('click');
+ assert.equal(reviewedScenario,scenario.id);
+ assert.equal(env.nav.at(-1),'/feedback');
+ const originalFeedback=await load('/feedback',conflictStore,api);
+ assert.equal(originalFeedback.get('feedback-score').textContent,'10');
+ report.push('UI-10/D02: duplicate 409 locks the form and opens the original feedback');
+
  env=await load('/completion',liveStore,api);
  await env.get('completion-return-to-start').emit('click');
  assert(!liveStore.has(key));

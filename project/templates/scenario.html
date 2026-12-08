@@ -79,11 +79,13 @@
 </section>
 <section id="already-answered" class="start-screen" aria-labelledby="already-answered-title" hidden>
     <h2 id="already-answered-title" tabindex="-1">Your choice is already recorded</h2>
-    <p class="start-screen__reassurance">This run cannot be submitted again. You can view its feedback.</p>
+    <p class="start-screen__reassurance">You’ve already answered this challenge. You can see your original feedback or choose another challenge.</p>
     <div class="start-screen__actions">
-        <a class="button button--primary" href="{{ page_url('feedback') }}">View feedback</a>
+        <button id="review-recorded-choice" class="button button--primary" type="button">View feedback</button>
         <a class="button button--secondary" href="{{ page_url('overview') }}">Back to challenges</a>
+        <a class="button button--secondary" href="{{ page_url('index') }}" data-return-to-start>Return to start</a>
     </div>
+    <p id="review-status" class="form-status" role="status"></p>
 </section>
 {% include "_missing_result.html" %}
 {% endblock %}
