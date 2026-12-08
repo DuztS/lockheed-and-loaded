@@ -6,7 +6,8 @@ import {webcrypto} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 const root=fileURLToPath(new URL('..', import.meta.url));
-const render=spawnSync('python3', ['-c', `
+const python=process.env.CORESENSE_PYTHON || (process.platform==='win32' ? 'python' : 'python3');
+const render=spawnSync(python, ['-c', `
 import json
 from app import app
 client=app.test_client()
