@@ -40,9 +40,28 @@
         if (!document.getElementById("page-content").hidden) game.showMissing();
         return;
     }
-    if (run.result) {
+
+    function showAlreadyAnswered() {
+        document.getElementById("scenario-screen").hidden = true;
         document.getElementById("already-answered").hidden = false;
         game.focus("already-answered-title");
+        const review = document.getElementById("review-recorded-choice");
+        const reviewStatus = document.getElementById("review-status");
+        review.addEventListener("click", async () => {
+            if (review.disabled) return;
+            review.disabled = true;
+            reviewStatus.textContent = "Opening your feedback…";
+            try {
+                await game.selectScenario(run, run.scenario.id);
+            } catch (error) {
+                reviewStatus.textContent = error.message;
+                review.disabled = false;
+            }
+        });
+    }
+
+    if (run.result) {
+        showAlreadyAnswered();
         return;
     }
 
@@ -158,8 +177,9 @@
             accepted = true;
             game.navigate(game.config.feedbackUrl);
         } catch (error) {
-            if (error.status === 409 && game.runStillOpen(run.run_id)) {
-                window.location.reload();
+            if (error.status === 409) {
+                accepted = true;
+                if (game.runStillOpen(run.run_id)) showAlreadyAnswered();
                 return;
             }
             accepted = Boolean(error.accepted);
