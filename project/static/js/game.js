@@ -1,4 +1,3 @@
-// Start and scenario controllers. Shared transport/state/dialogs live in shared.js.
 "use strict";
 
 (async () => {

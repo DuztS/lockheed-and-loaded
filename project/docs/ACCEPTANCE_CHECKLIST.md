@@ -1,5 +1,7 @@
 # First target acceptance checklist
 
+Historical Release 1 checklist. The original pending status is retained as planning evidence. See the Release 2 testing records for later results.
+
 All checks are pending. The repository currently contains placeholders; creating these files does not demonstrate game acceptance.
 
 Tested version or commit: _pending_  

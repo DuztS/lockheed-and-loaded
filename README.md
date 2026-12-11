@@ -1,7 +1,6 @@
-# lockheed-and-loaded
-BAE systems got nothing on us
-for we are lockheed and loaded
-this is a test
+# CoreSense
+
+Cybersecurity onboarding game by the Lockheed and Loaded team.
 
 ## Run the frontend and backend together
 

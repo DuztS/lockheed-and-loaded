@@ -1,5 +1,7 @@
 # First development work plan
 
+Historical Release 1 plan. The scope below records the original development target, not the current six-scenario game.
+
 Deliver one scenario from browser start through a submitted choice to Flask feedback and a server-controlled score. This repository setup supplies placeholders and planning only; implementation and acceptance remain outstanding.
 
 ## Responsibilities and planned branches

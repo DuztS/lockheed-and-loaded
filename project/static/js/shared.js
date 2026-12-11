@@ -1,5 +1,4 @@
-// Shared navigation and API transport. Connected sessions retain only their run ID.
-// Demo mode keeps its labelled sample data in sessionStorage.
+// Live sessions store only the run ID. Demo sessions store sample data.
 "use strict";
 
 window.CoreSense = (() => {
@@ -243,13 +242,6 @@ window.CoreSense = (() => {
         if (runStillOpen(run.run_id)) navigate(view.result ? config.feedbackUrl : config.scenarioUrl);
     }
 
-    async function reportConcern(run) {
-        const response = await runAction(config.reportApi, {
-            run_id: run.run_id, scenario_id: run.scenario.id
-        });
-        return runStillOpen(run.run_id) ? response.message : "";
-    }
-
     const channelLabels = {
         email: "Email", call: "Phone call", document: "Shared document",
         authenticator: "Sign-in prompt", chat: "Workplace chat", request: "Workplace request"
@@ -288,7 +280,6 @@ window.CoreSense = (() => {
         window.location.assign(url);
     }
 
-    // Reuse the existing native dialog on every page.
     const dialog = document.getElementById("information-dialog");
     const closeButton = document.getElementById("dialog-close-button");
     const confirmLeaveButton = document.getElementById("dialog-leave-button");
@@ -340,6 +331,6 @@ window.CoreSense = (() => {
         if (event.persisted) window.location.reload();
     });
 
-    return { config, startRun, loadRun, runStillOpen, submitChoice, advanceRun, selectScenario, reportConcern,
+    return { config, startRun, loadRun, runStillOpen, submitChoice, advanceRun, selectScenario,
         showMissing, focus, navigate, channelLabels, outcomes, renderRunTotals, renderProgress };
 })();

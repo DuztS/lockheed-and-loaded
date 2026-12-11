@@ -4,7 +4,7 @@ CoreSense is a free, anonymous browser game for final-year students, technical o
 
 ## Release 2 scope
 
-CoreSense includes six challenges across email, phone calls, shared documents, sign-in prompts and workplace chat. Players can choose any challenge or play in order, review completed challenges without answering again, and see a final debrief with their scores. The game is untimed and requires no account.
+CoreSense includes six challenges across email, phone calls, shared documents, sign-in prompts and workplace chat. Players can choose any challenge or play in order, review completed challenges without answering again, and see a final debrief with their scores. Answer positions are randomised at the start of each run and stay consistent during that run. The game is untimed and requires no account. Players can use Tab and the arrow keys to navigate challenges and answers.
 
 Flask validates and scores answers. The server keeps each playthrough in memory, and the browser retains its run ID in session storage. The labelled demo uses sample data from the original email challenge. SQLite stores the approved scenario catalogue. Leaderboards, account registration, interactive voice calls and branching rounds are outside this version.
 
@@ -62,11 +62,11 @@ See the [root setup guide](../README.md#run-the-frontend-and-backend-together) f
 
 ## Simulated issue reports
 
-The scenario page includes a 200-character issue form. Submitting it shows a confirmation and clears the text in the browser. No report text is stored or sent. Separately, the reporting API accepts a request with only the run ID and scenario ID and returns feedback specific to that scenario.
+The scenario page includes a 200-character form opened by the Report an issue button. Submitting it shows a confirmation and clears the text in the browser. No report text is stored or sent. Separately, the reporting API accepts a request with only the run ID and scenario ID and returns feedback specific to that scenario.
 
 ## Scenario data and session storage
 
-Flask seeds the local `instance/scenarios.sqlite3` database from `data/approved_scenarios.json` on the first game start. Later starts append newly approved entries while preserving existing ones. If you change the content or order of existing entries in the seed, rebuild the local database from it. The database is outside the public static directory and is ignored by Git.
+Flask seeds the local `instance/scenarios.sqlite3` database from `data/approved_scenarios.json` on the first game start. Later starts append new approved entries and refresh titles and introductions. Existing choices, scores and other data are preserved. If you change other content or the order of existing entries in the seed, rebuild the local database from it. The database is outside the public static directory and is ignored by Git.
 
 Anonymous runs expire after 30 minutes of inactivity. Leaving a game or restarting Flask clears the applicable in-memory run. Flask rejects oversized API request bodies and limits how often each client address can start a game. See the [Release 2 security testing record](docs/RELEASE_2_SECURITY_TESTING.md) for the limits and test evidence.
 
@@ -112,6 +112,8 @@ project/
 |   |-- test_game.py
 |   |-- test_frontend_pages.py
 |   |-- test_security_release2.py
+|   |-- test_release3_polish.py
+|   |-- test_browser_feedback.py
 |   `-- frontend_flow_checks.mjs
 `-- docs/
     |-- ACCEPTANCE_CHECKLIST.md
@@ -123,7 +125,7 @@ project/
 
 ## Run tests
 
-From `project/`, use the virtual environment you set up above. The pytest command runs the API, frontend page and security checks. The two unittest commands let you run the page and Release 2 security checks separately. The optional controller check requires Node.js and uses a mock DOM and API responses. It does not replace browser testing.
+From `project/`, use the virtual environment you set up above. The pytest command runs API, frontend page, security and Release 2 usability checks. DEV-16 uses Playwright for browser feedback checks and is skipped if Playwright is not installed. The two unittest commands let you run the page and Release 2 security checks separately. The optional controller check requires Node.js and uses a mock DOM and API responses. It does not replace browser testing.
 
 **macOS / Linux**
 
@@ -143,6 +145,16 @@ CORESENSE_PYTHON="$(pwd)/.venv/bin/python" node tests/frontend_flow_checks.mjs
 $env:CORESENSE_PYTHON = (Resolve-Path .\.venv\Scripts\python.exe).Path
 node .\tests\frontend_flow_checks.mjs
 ```
+
+To run the optional DEV-16 browser feedback test, install Playwright and its Chromium browser in the same virtual environment:
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python -m pytest tests/test_browser_feedback.py -v
+```
+
+Use the virtual environment Python in place of `python` if the environment is not activated.
 
 See the [feature defect record](docs/RELEASE_2_FEATURE_DEFECTS.md) for D01 and D02, and the [security testing record](docs/RELEASE_2_SECURITY_TESTING.md) for SEC-03, SEC-07 and SEC-10.
 

@@ -8,12 +8,11 @@ The test drives a real Chrome page against a live copy of app.py, captures the
 actual /api/answer response, then reads the feedback screen and compares.
 
 Setup (one-off):
-    pip install pytest-playwright
+    pip install playwright
     python -m playwright install chromium
 Run from the project/ folder:
     python -m pytest tests/test_browser_feedback.py -v
-If Playwright is not installed the tests are skipped, so the normal
-18-test suite is unaffected.
+If Playwright is not installed, this module is skipped.
 
 Record with each run: test ID DEV-16, commit ID (git rev-parse --short HEAD),
 date, and the pytest output file.
@@ -32,10 +31,8 @@ from werkzeug.serving import make_server  # noqa: E402
 
 import app as app_module  # noqa: E402
 
-# ---------------------------------------------------------------------------
 # Page selectors, taken from index.html, scenario.html, feedback.html and
 # game.js. If an id changes, change it only here (same rule as test_game.py).
-# ---------------------------------------------------------------------------
 HOME_URL = "/"
 ACK_CHECKBOX = "#simulation-acknowledgement"
 START_BUTTON = "#start-game-button"
@@ -52,14 +49,23 @@ ANSWER_URL_PART = "/api/answer"
 
 
 @pytest.fixture(scope="module")
-def live_server():
-    """Run app.py on a free local port for the browser to use."""
-    app_module.app.config.update(TESTING=True)
-    server = make_server("127.0.0.1", 0, app_module.app)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    yield f"http://127.0.0.1:{server.server_port}"
-    server.shutdown()
+def live_server(tmp_path_factory):
+    """Run the app with isolated test data on a free local port."""
+    database = tmp_path_factory.mktemp("browser-tests") / "scenarios.sqlite3"
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setitem(app_module.app.config, "TESTING", True)
+        patch.setitem(app_module.app.config, "SCENARIO_DATABASE", database)
+        patch.setattr(app_module, "RUNS", {})
+        patch.setattr(app_module, "START_REQUESTS", {})
+        server = make_server("127.0.0.1", 0, app_module.app)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}"
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join()
 
 
 @pytest.fixture(scope="module")
@@ -89,6 +95,8 @@ def test_dev_16_feedback_screen_matches_server_response(
     page.goto(live_server + HOME_URL)
     page.check(ACK_CHECKBOX)
     page.click(START_BUTTON)
+    page.wait_for_url("**/overview")
+    page.click("#play-in-order")
     page.wait_for_url("**/scenario")
     page.check(CHOICE_RADIO.format(option_id=option_id))
     page.click(CONFIRM_BUTTON)

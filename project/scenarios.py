@@ -30,8 +30,7 @@ def load_catalogue(database):
              json.dumps(entry["answers"]), entry.get("report_feedback"))
             for position, entry in enumerate(approved, start=1)
         ])
-        # Refresh approved presentation copy on existing databases too. Do not change
-        # the scenario IDs, choices, scoring rules or other stored fields.
+        # Refresh titles and introductions without changing stored answers.
         approved_copy = {entry["scenario"]["id"]: entry["scenario"] for entry in approved}
         for scenario_id, public in connection.execute(
             "SELECT scenario_id, public_data FROM scenarios"

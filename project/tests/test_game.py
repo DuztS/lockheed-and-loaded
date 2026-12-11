@@ -35,18 +35,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import app as app_module  # project/app.py
 
-# ---------------------------------------------------------------------------
-# Agreed API contract (README "First development target"), confirmed against
-# app.py and scenarios.py on 13 November 2026. If a field name changes in
-# app.py or game.js, change it only here.
-# ---------------------------------------------------------------------------
+# API contract for the original email challenge (13 November 2026).
 START_URL = "/api/start"
 ANSWER_URL = "/api/answer"
 
 SCENARIO_ID = "it-reset-01"
 SCENARIO_TITLE = "Account verification"
 
-# Server-defined results from the README: A safe 10, B risky 4, C harmful 0.
+# Original option IDs, not the randomised display letters.
 EXPECTED_RESULTS = {
     "A": ("safe", 10),
     "B": ("risky", 4),
@@ -81,9 +77,7 @@ HIDDEN_KEYS = {
 }
 
 
-# ---------------------------------------------------------------------------
 # Fixtures and helpers
-# ---------------------------------------------------------------------------
 @pytest.fixture
 def client(monkeypatch, tmp_path):
     """Flask test client. Uses create_app() if app.py provides one (which also
@@ -160,9 +154,7 @@ def assert_complete_feedback(body):
     assert isinstance(body.get(SCORE_FIELD), int), "score should be a number"
 
 
-# ---------------------------------------------------------------------------
 # DEV-01 Valid answer
-# ---------------------------------------------------------------------------
 def test_dev_01_valid_answer(client):
     run_id, scenario_id, _ = start_run(client)
 
@@ -175,9 +167,7 @@ def test_dev_01_valid_answer(client):
     assert_complete_feedback(body)
 
 
-# ---------------------------------------------------------------------------
 # DEV-02 Invalid option
-# ---------------------------------------------------------------------------
 def test_dev_02_invalid_option(client):
     run_id, scenario_id, _ = start_run(client)
 
@@ -192,9 +182,7 @@ def test_dev_02_invalid_option(client):
     assert retry.get_json()[SCORE_FIELD] == SAFE_SCORE
 
 
-# ---------------------------------------------------------------------------
 # DEV-03 Duplicate answer
-# ---------------------------------------------------------------------------
 def test_dev_03_duplicate_answer(client):
     run_id, scenario_id, _ = start_run(client)
 
@@ -208,9 +196,7 @@ def test_dev_03_duplicate_answer(client):
     assert body.get(SCORE_FIELD) in (None, SAFE_SCORE), "score changed twice"
 
 
-# ---------------------------------------------------------------------------
 # SEC-01 False client score
-# ---------------------------------------------------------------------------
 def test_sec_01_false_client_score(client):
     run_id, scenario_id, _ = start_run(client)
 
@@ -234,9 +220,7 @@ def test_sec_01_false_client_score(client):
         assert follow_up.get_json()[SCORE_FIELD] == SAFE_SCORE
 
 
-# ---------------------------------------------------------------------------
 # Supporting checks
-# ---------------------------------------------------------------------------
 def test_start_returns_public_scenario_only(client):
     _, _, body = start_run(client)
     scenario = body[SCENARIO_FIELD]
@@ -338,4 +322,3 @@ def test_missing_or_unknown_run_is_rejected(client, run_id):
 
     body = assert_clear_error(response)
     assert body.get(SCORE_FIELD) in (None, 0), "rejected run must not award points"
-# TODO (Xu): Test valid, invalid, duplicate and false-score answer requests.
