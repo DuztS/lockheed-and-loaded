@@ -44,7 +44,7 @@ START_URL = "/api/start"
 ANSWER_URL = "/api/answer"
 
 SCENARIO_ID = "it-reset-01"
-SCENARIO_TITLE = "Urgent account verification"
+SCENARIO_TITLE = "Account verification"
 
 # Server-defined results from the README: A safe 10, B risky 4, C harmful 0.
 EXPECTED_RESULTS = {

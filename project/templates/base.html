@@ -49,13 +49,6 @@
         <div id="page-content">
             {% block content %}{% endblock %}
         </div>
-        <section id="left-session-screen" class="start-screen" aria-labelledby="left-session-title" hidden>
-            <h2 id="left-session-title" tabindex="-1">You have left the session</h2>
-            <p class="start-screen__reassurance">You can return to the start screen whenever you are ready.</p>
-            <div class="start-screen__actions">
-                <button id="return-to-start-button" class="button button--primary" type="button">Return to start</button>
-            </div>
-        </section>
     </main>
     <!-- Native modal dialog supplies keyboard focus containment and Escape-to-cancel. -->
     <dialog id="information-dialog" class="information-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">

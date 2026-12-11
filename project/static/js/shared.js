@@ -162,7 +162,15 @@ window.CoreSense = (() => {
         if (!isText(response?.run_id)) throw new Error("The server did not provide a valid run.");
 
         const run = { run_id: response.run_id };
-        if (config.mode === "demo") run.scenario = normaliseScenario(response.scenario);
+        if (config.mode === "demo") {
+            run.scenario = normaliseScenario(response.scenario);
+            // Demo choices use stable IDs too, with a new display permutation per run.
+            const choices = run.scenario.choices;
+            for (let i = choices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [choices[i], choices[j]] = [choices[j], choices[i]];
+            }
+        }
         saveState({ mode: config.mode, run, result: null });
     }
 
@@ -280,7 +288,7 @@ window.CoreSense = (() => {
         window.location.assign(url);
     }
 
-    // Reuse the existing native dialog and Leave state on every page.
+    // Reuse the existing native dialog on every page.
     const dialog = document.getElementById("information-dialog");
     const closeButton = document.getElementById("dialog-close-button");
     const confirmLeaveButton = document.getElementById("dialog-leave-button");
@@ -302,11 +310,11 @@ window.CoreSense = (() => {
     });
     document.getElementById("help-button").addEventListener("click", (event) => {
         openDialog(event.currentTarget, "Help with CoreSense",
-            "Acknowledge the simulation, then play the challenges in order or choose one from the overview. Confirm one response per challenge. You can reopen completed challenges to review your feedback. Use Tab to move between controls, Space to select and arrow keys to change radio choices. Never enter real credentials.");
+            "Acknowledge the simulation, then play the challenges in order or choose one from the overview. Confirm one response per challenge. You can reopen completed challenges to review your feedback. Use Tab to move between controls, Space or Enter to activate buttons, and arrow keys to move between challenges or radio choices. Never enter real credentials.");
     });
     const leaveButton = document.getElementById("header-leave-button");
     leaveButton?.addEventListener("click", () => openDialog(leaveButton, "Leave this session?",
-        "Leaving clears this browser's current attempt and feedback display. You can return to the start screen afterwards.", true));
+        "Leaving clears this browser's current attempt and feedback display. You will return directly to the start screen.", true));
     dialog.addEventListener("keydown", (event) => {
         if (event.key !== "Tab") return;
         const buttons = confirmLeaveButton.hidden ? [closeButton] : [closeButton, confirmLeaveButton];
@@ -316,16 +324,12 @@ window.CoreSense = (() => {
     });
     dialog.addEventListener("close", () => {
         if (dialog.returnValue === "leave") {
-            try { abandonRun(); } catch { /* The visible Leave state still prevents continuing this page. */ }
-            document.getElementById("page-content").hidden = true;
-            document.getElementById("left-session-screen").hidden = false;
-            if (leaveButton) leaveButton.disabled = true;
-            focus("left-session-title");
+            try { abandonRun(); } catch { /* Starting again will report blocked storage. */ }
+            navigate(config.startUrl);
         } else {
             opener?.focus();
         }
     });
-    document.getElementById("return-to-start-button").addEventListener("click", () => navigate(config.startUrl));
     document.querySelectorAll("[data-return-to-start]").forEach((link) => {
         link.addEventListener("click", () => {
             try { abandonRun(); } catch { /* Starting again will report blocked storage. */ }
