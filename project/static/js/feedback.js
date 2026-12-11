@@ -20,6 +20,8 @@
     document.getElementById("outcome-banner").classList.add(`outcome-banner--${result.outcome}`);
     document.getElementById("outcome-label").textContent = outcome.label;
     document.getElementById("outcome-icon").textContent = outcome.icon;
+    document.getElementById("consequence-title").textContent = result.outcome === "safe"
+        ? "What happened next" : "What this choice could lead to";
     document.getElementById("feedback-consequence").textContent = result.consequence;
     document.getElementById("feedback-next-time").textContent = result.next_time;
     document.getElementById("feedback-score").textContent = String(result.score);

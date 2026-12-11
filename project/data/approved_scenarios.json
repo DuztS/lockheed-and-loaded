@@ -2,7 +2,7 @@
     {
         "scenario": {
             "id": "it-reset-01",
-            "title": "Urgent account verification",
+            "title": "Account verification",
             "message": "It is your first week at work. An email displaying the name IT Support says your account will be disabled in 30 minutes unless you sign in using the supplied link. The message asks you to confirm your username and password.",
             "choices": [
                 {
@@ -18,7 +18,7 @@
                     "text": "Open the link and enter the requested login details."
                 }
             ],
-            "introduction": "It is your first week at work. You receive this email from someone displaying the name IT Support.",
+            "introduction": "It is your first week at work. You receive an email labelled IT Support.",
             "sender_name": "IT Support",
             "sender_email": "helpdesk@workplace-alert.example",
             "verification_link": "https://verify.workplace-alert.example/account",
@@ -70,7 +70,7 @@
             "introduction": "Your phone rings during your first week at work.",
             "sender_name": "Internal Helpdesk?",
             "caller_id": "Caller ID withheld",
-            "title": "Unexpected helpdesk call",
+            "title": "Incoming IT support call",
             "message": "Incoming call from “Internal Helpdesk?” with caller ID withheld. The caller says they are setting up your work laptop and asks for the one-time code that just arrived on your phone.",
             "choices": [
                 {
@@ -132,10 +132,10 @@
         "scenario": {
             "id": "external-share-03",
             "channel": "document",
-            "introduction": "You receive a file invitation from outside your organisation.",
+            "introduction": "You receive an invitation to view a document during your induction.",
             "file_name": "onboarding_notes.docx",
             "sender_email": "onboarding@external-share.example",
-            "title": "Shared onboarding document",
+            "title": "Document invitation",
             "message": "A preview of onboarding_notes.docx from an unfamiliar external account. The preview says you need to sign in again to read the whole document.",
             "choices": [
                 {
@@ -197,9 +197,9 @@
         "scenario": {
             "id": "authenticator-prompt-04",
             "channel": "authenticator",
-            "introduction": "An unexpected notification appears on your phone.",
+            "introduction": "A notification appears on your phone.",
             "prompt_title": "Approve sign-in?",
-            "title": "Unexpected sign-in prompt",
+            "title": "Account sign-in request",
             "message": "An authenticator notification asks “Approve sign-in?” for your work account. You have not tried to sign in.",
             "choices": [
                 {
@@ -265,7 +265,7 @@
             "sender_name": "Induction coordinator?",
             "link_label": "Link shown in the message",
             "verification_link": "https://confirm-attendance.example/induction",
-            "title": "Unexpected workplace chat link",
+            "title": "Induction attendance",
             "message": "A message appears in a work chat from someone claiming to coordinate induction. It asks everyone to confirm their attendance through a fictional link by the end of the morning. You normally confirm through the staff portal.",
             "choices": [
                 {
@@ -327,9 +327,9 @@
         "scenario": {
             "id": "equipment-rota-06",
             "channel": "request",
-            "introduction": "Your equipment collection slot needs to be booked.",
+            "introduction": "You receive a message about collecting your work equipment.",
             "sender_name": "Equipment team",
-            "title": "Routine workplace request",
+            "title": "Equipment collection",
             "message": "A message asks you to add your name to the office equipment collection rota. Your induction schedule already mentions equipment collection, and the rota is available in the usual staff portal. The message also offers to take your details by reply if you have trouble.",
             "choices": [
                 {

@@ -2,6 +2,7 @@ from collections import deque
 from math import ceil
 from pathlib import Path
 import secrets
+from random import SystemRandom
 from threading import Lock
 from time import monotonic
 
@@ -172,6 +173,11 @@ def start():
     catalogue = load_catalogue(database)
     if not catalogue:
         return error("No scenarios are available.", 503)
+
+    # Shuffle each run independently; stable option IDs still identify the server answers.
+    rng = SystemRandom()
+    for entry in catalogue:
+        rng.shuffle(entry["scenario"]["choices"])
 
     run_id = secrets.token_urlsafe(24)
     now = monotonic()

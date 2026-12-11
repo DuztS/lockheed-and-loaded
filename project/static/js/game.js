@@ -148,7 +148,7 @@
         input.required = true;
         label.htmlFor = input.id;
         const text = document.createElement("span");
-        text.textContent = `${choice.id}. ${choice.text}`;
+        text.textContent = `${String.fromCharCode(65 + index)}. ${choice.text}`;
         label.append(input, text);
         options.append(label);
     });

@@ -1,7 +1,7 @@
 {
   "id": "it-reset-01",
-  "title": "Urgent account verification",
-  "introduction": "It is your first week at work. You receive this email from someone displaying the name IT Support.",
+  "title": "Account verification",
+  "introduction": "It is your first week at work. You receive an email labelled IT Support.",
   "sender_name": "IT Support",
   "sender_email": "helpdesk@workplace-alert.example",
   "verification_link": "https://verify.workplace-alert.example/account",

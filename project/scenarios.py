@@ -20,7 +20,7 @@ def load_catalogue(database):
             )
         """)
         approved = json.loads(SEED.read_text(encoding="utf-8"))
-        # Append newly approved rounds to an existing local database without replacing its entries.
+        # Append newly approved rounds without replacing their stored answers.
         connection.executemany("""
             INSERT INTO scenarios (scenario_id, position, public_data, answers, report_feedback)
             VALUES (?, ?, ?, ?, ?)
@@ -30,6 +30,25 @@ def load_catalogue(database):
              json.dumps(entry["answers"]), entry.get("report_feedback"))
             for position, entry in enumerate(approved, start=1)
         ])
+        # Refresh approved presentation copy on existing databases too. Do not change
+        # the scenario IDs, choices, scoring rules or other stored fields.
+        approved_copy = {entry["scenario"]["id"]: entry["scenario"] for entry in approved}
+        for scenario_id, public in connection.execute(
+            "SELECT scenario_id, public_data FROM scenarios"
+        ).fetchall():
+            if scenario_id not in approved_copy:
+                continue
+            stored = json.loads(public)
+            updated = {**stored, **{
+                key: approved_copy[scenario_id][key] for key in ("title", "introduction")
+                if key in approved_copy[scenario_id]
+            }}
+            if updated != stored:
+                connection.execute(
+                    "UPDATE scenarios SET public_data = ? WHERE scenario_id = ?",
+                    (json.dumps(updated), scenario_id),
+                )
+
         rows = connection.execute("""
             SELECT public_data, answers, report_feedback FROM scenarios ORDER BY position
         """).fetchall()

@@ -12,6 +12,7 @@
     const playInOrder = document.getElementById("play-in-order");
     const status = document.getElementById("select-status");
     const controls = [playInOrder];
+    const challengeButtons = [];
     let opening = false;
 
     async function openChallenge(scenarioId) {
@@ -62,6 +63,19 @@
         button.append(action);
         button.addEventListener("click", () => openChallenge(scenario.id));
         controls.push(button);
+        challengeButtons.push(button);
+        button.addEventListener("keydown", (event) => {
+            if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+            const columns = window.getComputedStyle(list).gridTemplateColumns.trim().split(/\s+/).length || 1;
+            const offset = {
+                ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns
+            }[event.key];
+            const next = challengeButtons[index + offset];
+            if (next && !next.disabled) {
+                event.preventDefault();
+                next.focus();
+            }
+        });
         item.append(button);
         list.append(item);
     });

@@ -71,7 +71,7 @@ async function load(path,store=new Map(),api=null){
   doc.querySelectorAll=(s)=>doc.elements.filter(e=>s.split(',').some(x=>match(e,x.trim())));
   doc.querySelector=(s)=>doc.querySelectorAll(s)[0]||null;
   const nav=[],requests=[];
-  const win={location:{assign:(url)=>nav.push(url),reload:()=>nav.push('reload')},setTimeout,clearTimeout,addEventListener(){}};
+  const win={getComputedStyle:()=>({gridTemplateColumns:"210px"}),location:{assign:(url)=>nav.push(url),reload:()=>nav.push('reload')},setTimeout,clearTimeout,addEventListener(){}};
   const context=vm.createContext({window:win,document:doc,sessionStorage:{
     getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)
   },crypto:webcrypto,AbortController,fetch:async(url,options)=>{
@@ -109,6 +109,11 @@ export async function runChecks(){
   assert.equal(env.doc.activeElement.id,'scenario-title');
   assert(env.doc.elements.filter(e=>e.type==='radio').every(e=>!e.checked));
   assert.equal(env.get('confirm-choice-button').disabled,true);
+  const displayed=env.get('choice-options').children;
+  const savedChoices=JSON.parse(store.get(key)).run.scenario.choices;
+  assert.deepEqual(displayed.map(label=>label.children[0].value),savedChoices.map(choice=>choice.id));
+  displayed.forEach((label,index)=>assert.equal(label.children[1].textContent,
+    String.fromCharCode(65+index)+'. '+savedChoices[index].text));
   await choose(env,id);assert.equal(env.get('confirm-choice-button').disabled,false);
   await env.get('scenario-choice-form').emit('submit');
   assert.equal(env.nav.at(-1),'/feedback?mode=demo');
@@ -120,6 +125,7 @@ export async function runChecks(){
    assert.equal(env.get('feedback-screen').hidden,false);
    assert.equal(env.get('outcome-label').textContent,id==='A'?'Safe':id==='B'?'Risky':'Harmful');
    assert.equal(env.get('feedback-consequence').textContent,result.consequence);
+   assert.equal(env.get('consequence-title').textContent,result.outcome==='safe'?'What happened next':'What this choice could lead to');
    assert.equal(env.get('feedback-warning-signs').children.length,3);
    assert.equal(env.get('feedback-score').textContent,String(result.score));
    assert.equal(env.get('feedback-next-time').textContent,result.next_time);
@@ -247,6 +253,19 @@ export async function runChecks(){
  assert(!liveStore.has(key));
  const refreshed=await load('/completion',liveStore,api);assert.equal(refreshed.get('missing-result').hidden,false);
  report.push('MOCK Return to start clears old results');
+
+ const leaveStore=new Map();
+ env=await load('/',leaveStore,api);await start(env);
+ const leaveId=JSON.parse(leaveStore.get(key)).run.run_id;
+ env=await load('/overview',leaveStore,api);
+ await env.get('header-leave-button').emit('click');
+ assert.equal(env.get('dialog-leave-button').hidden,false);
+ env.get('information-dialog').returnValue='leave';
+ await env.get('information-dialog').emit('close');
+ assert.equal(env.nav.at(-1),'/');
+ assert(!leaveStore.has(key));assert(!runs.has(leaveId));
+ assert.equal(env.get('left-session-screen'),null);
+ report.push('Leave confirmation: direct return to start, cleared run');
  return report;
 }
 
