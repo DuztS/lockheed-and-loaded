@@ -1,6 +1,6 @@
 # CoreSense Release 2 security testing
 
-This record covers three checks from the Log 3 security testing plan. The results below are from a local run against the Release 2 working tree based on commit `87dba06`. They describe automated checks against the Flask app and do not constitute a deployment or browser test.
+This record covers three checks from the Log 3 security testing plan. The results below are from a local run against the Release 2 working tree based on commit `87dba06`. The changes were then committed as `9fa1139` (the same patch also exists as `c753428` on a separate history line), which is the commit cited in the Log 3 report. They describe automated checks against the Flask app and do not constitute a deployment or browser test.
 
 ## What changed
 

@@ -2,7 +2,9 @@
 
 CoreSense is a free, anonymous browser game for final-year students, technical or non-technical, about to start their first graduate job. It lets them practise recognising workplace security risks and learn from the consequences of their decisions.
 
-## Release 2 scope
+## Release 2.1 scope
+
+Release 2.1 added neutral challenge titles, the Report an issue label, softer feedback headings, a shorter Leave flow, shuffled answer positions and arrow keys on the challenge overview.
 
 CoreSense includes six challenges across email, phone calls, shared documents, sign-in prompts and workplace chat. Players can choose any challenge or play in order, review completed challenges without answering again, and see a final debrief with their scores. Answer positions are randomised at the start of each run and stay consistent during that run. The game is untimed and requires no account. Players can use Tab and the arrow keys to navigate challenges and answers.
 
@@ -112,7 +114,7 @@ project/
 |   |-- test_game.py
 |   |-- test_frontend_pages.py
 |   |-- test_security_release2.py
-|   |-- test_release3_polish.py
+|   |-- test_release2_1_changes.py
 |   |-- test_browser_feedback.py
 |   `-- frontend_flow_checks.mjs
 `-- docs/
@@ -125,7 +127,7 @@ project/
 
 ## Run tests
 
-From `project/`, use the virtual environment you set up above. The pytest command runs API, frontend page, security and Release 2 usability checks. DEV-16 uses Playwright for browser feedback checks and is skipped if Playwright is not installed. The two unittest commands let you run the page and Release 2 security checks separately. The optional controller check requires Node.js and uses a mock DOM and API responses. It does not replace browser testing.
+From `project/`, use the virtual environment you set up above. The pytest command runs API, frontend page, security and Release 2.1 usability checks. DEV-16 uses Playwright for browser feedback checks and is skipped if Playwright is not installed. The two unittest commands let you run the page and Release 2 security checks separately. The optional controller check requires Node.js and uses a mock DOM and API responses. It does not replace browser testing.
 
 **macOS / Linux**
 

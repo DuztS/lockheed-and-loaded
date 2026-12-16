@@ -11,7 +11,7 @@ import app as app_module
 from scenarios import load_catalogue, SEED
 
 
-class Release3PolishTest(unittest.TestCase):
+class Release21ChangesTest(unittest.TestCase):
     def setUp(self):
         temp = self.enterContext(TemporaryDirectory())
         self.database = Path(temp) / "scenarios.sqlite3"

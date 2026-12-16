@@ -2,6 +2,14 @@
 
 Cybersecurity onboarding game by the Lockheed and Loaded team.
 
+## Repository
+
+GitHub: [https://github.com/DuztS/lockheed-and-loaded](https://github.com/DuztS/lockheed-and-loaded). Clone it with `git clone https://github.com/DuztS/lockheed-and-loaded.git`, or download the ZIP from the repository page.
+
+## System details
+
+CoreSense has no accounts, so there are no usernames or passwords to enter. Local play runs over plain HTTP at `http://127.0.0.1:5050`. Each client address can start 12 games a minute; if the game shows "Too many game starts", wait the number of seconds it gives. Restarting Flask clears games in progress.
+
 ## Run the frontend and backend together
 
 Run one local Flask server for both the game pages and the scoring API. The
@@ -11,7 +19,8 @@ default steps below bind to your own computer at `127.0.0.1`.
 
 Install Python 3.11 or newer, including the Python launcher, and reopen
 PowerShell. Open the repository's `lockheed-and-loaded` folder. If you downloaded
-a ZIP, extract it first and open the extracted folder.
+a ZIP, extract it first and open the extracted folder (GitHub names it
+`lockheed-and-loaded-main`).
 
 **First setup**
 
